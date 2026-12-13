@@ -48,6 +48,7 @@ namespace UAIB
         public long file_size_bytes;
         public string[] source_ops = Array.Empty<string>();
         public string[] tags = Array.Empty<string>();
+        public string sentis_quantize;
 
         public string[] ReferenceFiles(string runtime) => references.FirstOrDefault(r => r.runtime == runtime)?.files;
     }

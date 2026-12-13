@@ -62,6 +62,42 @@ namespace UAIB.Tests
             var r = BenchmarkRunner.Run(MakeModel(), BackendType.CPU, bad, k_Small);
             Assert.IsFalse(r.ok);
             Assert.IsNotEmpty(r.error);
+            StringAssert.Contains(" @ ", r.error, "first stack frames are kept for diagnosis");
+        }
+
+        [Test]
+        public void DescribeExceptionKeepsTypeMessageAndFrames()
+        {
+            try { throw new System.InvalidOperationException("boom"); }
+            catch (System.Exception e)
+            {
+                var s = BenchmarkRunner.DescribeException(e, 3);
+                StringAssert.StartsWith("InvalidOperationException: boom @ ", s);
+                StringAssert.Contains(nameof(DescribeExceptionKeepsTypeMessageAndFrames), s);
+            }
+        }
+
+        [Test]
+        public void SentisQuantizationKeepsOutputsCloseAndShrinksWeights()
+        {
+            var graph = new FunctionalGraph();
+            var x = graph.AddInput<float>(new TensorShape(1, 64), "x");
+            var w = new float[64 * 32];
+            for (var i = 0; i < w.Length; i++) w[i] = Mathf.Sin(i * 0.37f) * 0.5f;
+            var model = graph.Compile(Functional.MatMul(x, Functional.Constant(new TensorShape(64, 32), w)));
+            long Bytes(Model m) { using var s = new System.IO.MemoryStream(); ModelWriter.Save(s, m); return s.Length; }
+            var fp32Bytes = Bytes(model);
+            var set = new InputSet { tag = "b1", tensors = { new InputData { name = "x", shape = new[] { 1, 64 }, floats = Enumerable.Range(0, 64).Select(i => Mathf.Cos(i)).ToArray() } } };
+            var reference = BenchmarkRunner.Run(model, BackendType.CPU, set, k_Small).outputs[0].values;
+
+            var ms = ModelSuite.ApplyQuantization(ref model, "Uint8");
+            Assert.GreaterOrEqual(ms, 0);
+            Assert.Less(Bytes(model), fp32Bytes / 2, "uint8 weights should be ~1/4 of fp32");
+            var q = BenchmarkRunner.Run(model, BackendType.CPU, set, k_Small);
+            Assert.IsTrue(q.ok, q.error);
+            var e = ErrorMetrics.Compute(q.outputs[0].values, reference);
+            Assert.Less(e.maxAbs, 0.1 * e.refAbsMax);
+            Assert.AreEqual(-1, ModelSuite.ApplyQuantization(ref model, ""));
         }
 
         [Test]

@@ -64,7 +64,7 @@ namespace UAIB.Editor
                     mr.loadError = "no ModelAsset";
                     continue;
                 }
-                ModelSuite.FillLoad(mr, asset, cfg, out var model);
+                ModelSuite.FillLoad(mr, asset, cfg, out var model, e.sentis_quantize);
                 if (!mr.loadOk || skipRun) continue;
                 ModelSuite.RunBackends(mr, e, model, backends, cfg, BenchManifest.DataRoot, outputsDir, Debug.Log);
                 // write incrementally so a crash keeps partial results

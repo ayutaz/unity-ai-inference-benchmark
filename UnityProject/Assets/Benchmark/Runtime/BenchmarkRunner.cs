@@ -94,6 +94,19 @@ namespace UAIB
                 : Enumerable.Range(0, model.inputs.Count).ToArray();
         }
 
+        /// <summary>"Type: message @ frame1 | frame2 ..." so failures inside Sentis can be located from the JSON alone.</summary>
+        public static string DescribeException(Exception e, int frames = 4)
+        {
+            var lines = (e.StackTrace ?? "").Split('\n')
+                .Select(l => l.Trim())
+                .Where(l => l.StartsWith("at "))
+                .Take(frames)
+                .Select(l => { var k = l.IndexOf(" [0x", StringComparison.Ordinal); return (k > 0 ? l.Substring(0, k) : l).Substring(3); });
+            var head = $"{e.GetType().Name}: {e.Message}";
+            var tail = string.Join(" | ", lines);
+            return tail.Length > 0 ? $"{head} @ {tail}" : head;
+        }
+
         public static InferenceResult Run(Model model, BackendType backend, InputSet set, BenchmarkConfig cfg)
         {
             var r = new InferenceResult { backend = backend.ToString(), inputTag = set.tag, memBefore = MemoryProbe.Snapshot() };
@@ -186,7 +199,7 @@ namespace UAIB
             catch (Exception e)
             {
                 r.ok = false;
-                r.error = $"{e.GetType().Name}: {e.Message}";
+                r.error = DescribeException(e);
                 r.memAfterRun = MemoryProbe.Snapshot();
             }
             finally
@@ -231,7 +244,7 @@ namespace UAIB
             {
                 s?.Dispose();
                 cb?.Release();
-                done(Stats.Unavailable(), $"setup failed: {e.GetType().Name}: {e.Message}");
+                done(Stats.Unavailable(), $"setup failed: {DescribeException(e)}");
                 yield break;
             }
 

@@ -65,7 +65,7 @@ namespace UAIB
             }
         }
 
-        public static void FillLoad(ModelReport report, ModelAsset asset, BenchmarkConfig cfg, out Model model)
+        public static void FillLoad(ModelReport report, ModelAsset asset, BenchmarkConfig cfg, out Model model, string quantize = null)
         {
             model = null;
             try
@@ -81,9 +81,12 @@ namespace UAIB
                 report.load = Stats.Summarize(times);
                 report.memAfterLoad = MemoryProbe.Snapshot();
                 report.loadOk = true;
+                report.sentisQuantize = quantize ?? "";
+                report.quantizeMs = ApplyQuantization(ref model, quantize);
                 report.graph = GraphDump.Describe(model);
                 using var counter = new CountingStream();
-                ModelWriter.Save(counter, asset);
+                if (report.quantizeMs >= 0) ModelWriter.Save(counter, model); // size after Sentis-side quantization
+                else ModelWriter.Save(counter, asset);
                 report.sentisSerializedBytes = counter.Length;
             }
             catch (Exception ex)
@@ -91,6 +94,16 @@ namespace UAIB
                 report.loadOk = false;
                 report.loadError = $"{ex.GetType().Name}: {ex.Message}";
             }
+        }
+
+        /// <summary>Weight-only quantization by Sentis (ModelQuantizer). Returns elapsed ms, or -1 when not requested.</summary>
+        public static double ApplyQuantization(ref Model model, string quantize)
+        {
+            if (string.IsNullOrEmpty(quantize)) return -1;
+            var type = (QuantizationType)Enum.Parse(typeof(QuantizationType), quantize);
+            var t0 = Stopwatch.GetTimestamp();
+            ModelQuantizer.QuantizeWeights(type, ref model);
+            return (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
         }
 
         public static void RunBackends(ModelReport report, EntryJson e, Model model, IEnumerable<BackendType> backends,

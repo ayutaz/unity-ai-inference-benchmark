@@ -83,4 +83,4 @@ uv run python -m common.analyze   # results/summary/{models,runs}_<label>.csv, r
 - LiteRT: 複数シグネチャの .tflite は Subgraph#0 しか変換されず、2 つ目以降のシグネチャを選ぶと別テンソル
   （重み定数など）が黙って出力される。`docs/litert/README.md` 参照。
 - LiteRT: `QUANTIZE` 未対応（int8_float_io はインポート失敗）。INT8 重みの `FULLY_CONNECTED` は
-  「not supported with type Int」でインポート失敗。hard-swish の `MUL` が INT8 だと `PartialTensor.Broadcast` で NRE。
+  「not supported with type Int」でインポート失敗。MobileNetV3 の INT8 モデルは `MUL` の変換中に `PartialTensor.Broadcast` で NRE（どの MUL かは未特定）。

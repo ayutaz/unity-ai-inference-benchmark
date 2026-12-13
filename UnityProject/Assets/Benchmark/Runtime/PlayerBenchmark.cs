@@ -47,7 +47,7 @@ namespace UAIB
                     continue;
                 }
                 Debug.Log($"[UAIB] {e.id}");
-                ModelSuite.FillLoad(mr, asset, cfg, out var model);
+                ModelSuite.FillLoad(mr, asset, cfg, out var model, e.sentis_quantize);
                 if (!mr.loadOk) continue;
                 ModelSuite.RunBackends(mr, e, model, backends, cfg, BenchManifest.DataRoot, outputsDir, Debug.Log);
 

@@ -111,6 +111,8 @@ namespace UAIB
         public string exportError = "";
         public long sourceFileBytes;
         public long sentisSerializedBytes;
+        public string sentisQuantize = "";
+        public double quantizeMs = -1;
         public ImportResult import = new();
         public bool loadOk;
         public string loadError = "";
