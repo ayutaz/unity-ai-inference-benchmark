@@ -18,7 +18,19 @@ Keras 3 のモデルを `model.export(format="tf_saved_model")` で SavedModel �
 | `fp32+sentis_fp16` / `fp32+sentis_uint8` | `fp32` を読み込んだ後に Sentis の `ModelQuantizer.QuantizeWeights` | Sentis 側の重みのみ量子化 |
 | `onnx_fp32` | 同じ Keras モデルを tf2onnx（opset 17） | — |
 
-`linear_relu` の `dynamic_range` は変換後のテンソル型が FLOAT32 のみで、INT8 の重みを含まない（重みが 16×8=128 要素と小さく、TFLiteConverter が量子化しなかったと考えられる）。
+`linear_relu` の `dynamic_range` は変換後のテンソル型が FLOAT32 のみで、INT8 の重みを含まない（重みが 16×8=128 要素）。
+Dense の重みの要素数を変えて実測すると、Keras → SavedModel → `from_saved_model` の経路では **1024 要素以上が INT8、1023 以下は float32**
+（`from_concrete_functions` では 1025 要素まで試してどれも量子化されなかった）。
+
+### 量子化モデルが失敗する原因（Sentis 2.6.1 のソースで確認）
+
+| 症状 | 原因 |
+|---|---|
+| INT8 の定数 | `LiteRTTensorExtensions` が `ConstantTensor.IntFromInt8` で Int 型として取り込む。scale / zero_point は読まれない |
+| `QUANTIZE` | 未実装（`WarnOpNotImplemented`） |
+| `FULLY_CONNECTED ... type Int` | 重みに `AssertType(..., DataType.Float)` がある |
+| DRQ の CNN / MobileNetV3 が推論時に NRE | `CONV_2D` は重みの型を確認しない。`Conv.Execute` が `GetTensor(W) as Tensor<float>` で null を受け取る |
+| MobileNetV3 INT8 の `MUL` で NRE | 最初の `MUL`（SE ブロックの hard-sigmoid、活性値 [1,1,1,16] × int8 スカラー定数）。`Conv.InferPartial` は常に float を返すので、活性値は float、定数は Int。`Mul.InferPartial` が `b as PartialTensor<float>` で null を受け取る |
 
 ## シグネチャ選択の制限（実機で確認）
 

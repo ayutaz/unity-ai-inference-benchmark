@@ -132,8 +132,11 @@ EfficientNet-Lite0 は Keras Applications にないため、公式実装の構�
 | mobilenet_v3_small | ✅ | ✅ | ⚠️ | ❌ | ❌ | ✅ |
 | efficientnet_lite0 | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ |
 
-※ `linear_relu` の `dynamic_range` は、変換後も INT8 のテンソルを含んでいませんでした（重みが 16×8=128 要素と小さいため、TFLiteConverter が量子化しなかったと考えられます）。
-実質 FP32 なので動いています。
+※ `linear_relu` の `dynamic_range` は、変換後も INT8 のテンソルを含んでいませんでした。実質 FP32 なので動いています。
+TFLiteConverter の Dynamic Range 量子化は、小さな重みを量子化しません。Dense の重みの要素数を変えて確かめると、
+今回の変換経路（Keras → SavedModel → `from_saved_model`）では、**1024 要素以上が INT8、1023 要素以下は float32 のまま**でした。
+`linear_relu` の重みは 16×8=128 要素です。CNN の分類ヘッド（64×10=640 要素）も float32 のままで、畳み込みの重み（4,608 要素以上）だけが INT8 になっています。
+なお、`from_concrete_functions` で変換した場合は、試した範囲（1,025 要素まで）ではどれも量子化されず、変換の経路でも結果が変わりました。
 
 ### 量子化モデルが失敗する理由
 
@@ -143,10 +146,18 @@ EfficientNet-Lite0 は Keras Applications にないため、公式実装の構�
 | `int8_int8_io` | `FULLY_CONNECTED: LiteRT Operator is not supported with type Int. Expected type: Float`、MobileNetV3 は `MUL` の変換中に `NullReferenceException` |
 | `dynamic_range` | 上と同じ `FULLY_CONNECTED ... type Int` でインポート失敗。CNN / MobileNetV3 はインポートが通るが、推論時に `Conv.Execute` で `NullReferenceException` |
 
-インポーターのソース（`Editor/LiteRT/LiteRTModelConverter.cs`）では、テンソルの量子化パラメータ（scale / zero_point）を
-読む処理が見当たりませんでした。`QUANTIZE` は未実装で、`DEQUANTIZE` は入力が float であることを確認したうえで `Identity` に変換されます。
-つまり、FP16 → float32 の展開（読み込み時に済んでいる）以外の量子化は扱えない作りです。型チェックで止まるか、
-チェックをすり抜けた畳み込みが実行時に落ちる、という今回の結果とも合っています。
+Sentis のソースを追うと、3 種類の失敗はどれも「INT8 のテンソルが、スケールなしの Int 型として取り込まれる」ことから説明できました。
+
+1. **取り込み:** `LiteRTTensorExtensions` は INT8 の定数を `ConstantTensor.IntFromInt8` で Int 型として読みます。
+   量子化パラメータ（scale / zero_point）を読む処理は、インポーターにありませんでした。`QUANTIZE` は未実装（`WarnOpNotImplemented`）で、
+   `DEQUANTIZE` は入力が float であることを確認したうえで `Identity` に変換されます（FP16 の展開にだけ使える作り）。
+2. **`FULLY_CONNECTED`:** 重みが Float であることを `AssertType` で確認するので、INT8 の重みはインポート時にエラーになります。
+3. **`CONV_2D`:** 重みの型を確認しないので、インポートは通ります。しかし推論時の `Conv.Execute` は、重みを
+   `ctx.storage.GetTensor(...) as Tensor<float>` で取り出します。Int のテンソルなので結果が null になり、`NullReferenceException` になります。
+   DRQ の CNN / MobileNetV3 が「インポートは成功、推論で失敗」になるのはこのためです（MobileNetV3 には FC がなく、CNN の FC は重みが 640 要素なので float32 のまま残る）。
+4. **MobileNetV3 の `MUL`:** 最初の `MUL` は、SE ブロックの hard-sigmoid で「活性値 [1,1,1,16] × int8 のスカラー定数（1/6）」を計算する箇所でした。
+   `Conv` の形状推論は入力の型にかかわらず float を返すため、活性値側は float、定数側は Int として扱われます。`Mul.InferPartial` は
+   一方の型に合わせてもう一方を `as PartialTensor<float>` で取り出すので、結果が null になり、インポート中に `NullReferenceException` が出ます。
 
 **「インポートできた」と「量子化で速くなった」は別物です。** FP16 の `.tflite` はインポートでき推論も正しいですが、
 FLOAT16 の重みはインポート時に float32 に展開されます。インポート後のサイズは FP32 と同じで（MobileNetV2 で 13.3MB）、

@@ -114,3 +114,22 @@ def test_efficientnet_lite0_random_init_is_not_degenerate():
     spec = models.ZOO["efficientnet_lite0"]
     y = spec.build()(spec.example_input(), training=False).numpy()
     assert y.std() > 1e-2, y.std()
+
+
+@pytest.mark.parametrize(("units", "expect_int8"), [((31, 33), False), ((32, 32), True)])
+def test_dynamic_range_quantizes_weights_from_1024_elements(units, expect_int8):
+    # Documented in docs/litert: the SavedModel path keeps weights below 1024 elements in float32
+    # (why linear_relu's DRQ model contains no INT8 tensor and still runs in Sentis).
+    import keras
+    from ai_edge_litert.interpreter import Interpreter
+
+    i, o = units
+
+    class _Spec:
+        name, input_shape, input_name = f"dense_{i}x{o}", (i,), "input"
+
+    keras.utils.set_random_seed(0)
+    model = keras.Sequential([keras.Input((i,)), keras.layers.Dense(o)])
+    it = Interpreter(model_content=convert.convert(model, _Spec(), "dynamic_range").content)
+    kernel = [t for t in it.get_tensor_details() if len(t["shape"]) == 2 and int(np.prod(t["shape"])) == i * o]
+    assert [np.dtype(t["dtype"]) == np.int8 for t in kernel] == [expect_int8]
