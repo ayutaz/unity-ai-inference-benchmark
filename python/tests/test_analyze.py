@@ -152,3 +152,20 @@ def test_status_matrix_player_without_import_step():
     table = analyze.status_matrix(models, runs, "t")
     row = [line for line in table.splitlines() if line.startswith("| m ")][0]
     assert row == "| m | ✅ | not in build | ❌ export | ⚠️ CPU failed |"
+
+
+def test_merge_reports_replaces_and_appends_by_id():
+    cfg = {"warmup": 20, "iterations": 100, "trials": 5}
+    base = {"environment": {"x": 1}, "config": cfg, "models": [{"id": "a", "v": 1}, {"id": "b", "v": 1}]}
+    patch = {"environment": {"x": 2}, "config": cfg, "models": [{"id": "b", "v": 2}, {"id": "c", "v": 2}]}
+    merged = analyze.merge_reports(base, [("patch.json", patch)])
+    assert [(m["id"], m["v"]) for m in merged["models"]] == [("a", 1), ("b", 2), ("c", 2)]
+    assert merged["environment"] == {"x": 1}
+    assert merged["merged_from"] == ["patch.json"]
+
+
+def test_merge_reports_rejects_different_protocol():
+    base = {"config": {"warmup": 20, "iterations": 100, "trials": 5}, "models": []}
+    patch = {"config": {"warmup": 2, "iterations": 10, "trials": 1}, "models": []}
+    with pytest.raises(ValueError):
+        analyze.merge_reports(base, [("p.json", patch)])

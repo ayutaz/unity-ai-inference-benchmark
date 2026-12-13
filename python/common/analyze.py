@@ -384,6 +384,29 @@ def figures(runs: list[dict], models: list[dict], native: list[dict], out: Path,
     return made
 
 
+PROTOCOL_KEYS = ("warmup", "iterations", "trials")
+
+
+def merge_reports(base: dict, patches: list[tuple[str, dict]]) -> dict:
+    """Overlay follow-up runs (``patch_*_<label>.json``) onto a full run: models are replaced or appended by id.
+    The measurement protocol must be identical, otherwise the numbers would not be comparable."""
+    merged = dict(base, models=list(base.get("models", [])), merged_from=[])
+    index = {m["id"]: i for i, m in enumerate(merged["models"])}
+    for name, patch in patches:
+        diff = {k: (base["config"].get(k), patch["config"].get(k)) for k in PROTOCOL_KEYS
+                if base["config"].get(k) != patch["config"].get(k)}  # fmt: skip
+        if diff:
+            raise ValueError(f"{name}: protocol differs from the base run {diff}")
+        for m in patch.get("models", []):
+            if m["id"] in index:
+                merged["models"][index[m["id"]]] = m
+            else:
+                index[m["id"]] = len(merged["models"])
+                merged["models"].append(m)
+        merged["merged_from"].append(name)
+    return merged
+
+
 def newest(pattern: str) -> Path | None:
     files = sorted(paths.RAW_RESULTS.glob(pattern), key=lambda p: p.stat().st_mtime)
     return files[-1] if files else None
@@ -426,6 +449,13 @@ def main(argv=None) -> None:
         if not p or not p.exists():
             continue
         rep = load_report(p)
+        # follow-up runs recorded after the full run (same protocol) are overlaid by model id
+        patch_files = sorted(
+            f for f in paths.RAW_RESULTS.glob(f"patch_*_{label}.json") if f.stat().st_mtime > p.stat().st_mtime
+        )
+        if patch_files:
+            rep = merge_reports(rep, [(f.name, load_report(f)) for f in patch_files])
+            print(f"[analyze] {label}: merged {[f.name for f in patch_files]}")
         mrows, rrows = model_rows(rep), run_rows(rep)
         if blank_unmeasured_gc(rrows):
             print(f"[analyze] {label}: GC recorder reported 0 bytes even with DownloadToArray -> GC not measured")
@@ -434,6 +464,7 @@ def main(argv=None) -> None:
         figs = figures(rrows, mrows, native, a.out / "figures", label)
         (a.out / "summary" / f"report_{label}.md").write_text(markdown_report(mrows, rrows, label), encoding="utf-8")
         summary[label] = {"source": str(p.relative_to(paths.REPO)) if p.is_relative_to(paths.REPO) else str(p),
+                          "merged_from": rep.get("merged_from", []),
                           "environment": rep.get("environment"), "success": success_summary(mrows, rrows),
                           "figures": [str(f.relative_to(a.out)) for f in figs]}  # fmt: skip
         print(f"[analyze] {label}: {len(mrows)} models, {len(rrows)} runs, {len(figs)} figures from {p.name}")

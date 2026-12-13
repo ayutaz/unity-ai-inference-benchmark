@@ -79,9 +79,10 @@ def _onnx_ops(path: Path) -> list[str]:
 
 
 def _has_symbolic_workaround(spec) -> bool:
-    """Models with a layer that `export.patch_for_dynamic_shapes` rewrites (global pool head, Transformer encoder)."""
+    """Models with a layer that `export.patch_for_dynamic_shapes` rewrites (global pool head, LSTM, Transformer encoder)."""
     return any(
-        isinstance(m, (torch.nn.AdaptiveAvgPool2d, torch.nn.TransformerEncoderLayer)) for m in spec.build().modules()
+        isinstance(m, (torch.nn.AdaptiveAvgPool2d, torch.nn.TransformerEncoderLayer, torch.nn.LSTM))
+        for m in spec.build().modules()
     )
 
 

@@ -17,8 +17,9 @@ ONNX エクスポートを挟まずに Unity へ持ち込めます。
 
 - **静的形状の `.pt2` は実用レベルで動きます。** 7 モデル（Linear+ReLU / MLP / CNN / LSTM / Transformer / ResNet18 / MobileNetV3）すべてが
   インポート・CPU 推論でき、PyTorch（FP32 eager）との最大絶対誤差は 1e-8〜1e-5 でした。
-- **動的 batch の `.pt2` はほぼ失敗します。** `torch.flatten` などが生む `sym_size.int` を Sentis が受け付けません。
-  グローバルプールを `mean` に置き換える回避策で、CNN / ResNet18 / MobileNetV3 の動的 batch が動くようになりました。
+- **動的形状の `.pt2` は、そのままではほぼ失敗します。** 形状計算で生まれる `sym_size.int` と `_operator.mul` を Sentis が受け付けません。
+  形状計算が出ない書き方にモデルを置き換える回避策で、CNN / ResNet18 / MobileNetV3 / LSTM / Transformer の動的 batch と、
+  Transformer の動的系列長が動くようになりました（数値は PyTorch と一致）。
 - **速度は ONNX と同じか遅いです。** Core ATen への分解がそのまま Sentis のレイヤーになるため、LSTM は時間方向に展開され
   （765 レイヤー）、同じ重みの ONNX（10 レイヤー）より約 7 倍遅くなりました。インポートも ONNX より遅く、ResNet18 で約 6 倍かかりました。
 - **FP16 / BF16 の `.pt2` はインポート時に float32 に戻されます。** サイズも速度も FP32 と同じで、誤差だけが増えます。
@@ -147,13 +148,19 @@ Unity 側はすべて CLI（`-batchmode -executeMethod`）で実行し、結果�
 | linear_relu | ✅ | ✅ | - | ✅ | ✅ | ✅ | ✅ |
 | mlp | ✅ | ✅ | - | ✅ | ✅ | ✅ | ✅ |
 | cnn | ✅ | ❌ import | ✅ | ✅ | ✅ | ✅ | ✅ |
-| lstm | ✅ | ❌ import | - | ✅ | ✅ | ✅ | ✅ |
-| transformer | ✅ | ❌ import | - | ✅ | ✅ | ✅ | ✅ |
+| lstm | ✅ | ❌ import | ✅ | ✅ | ✅ | ✅ | ✅ |
+| transformer | ✅ | ❌ import | ✅ | ✅ | ✅ | ✅ | ✅ |
 | resnet18 | ✅ | ❌ import | ✅ | ✅ | ✅ | ✅ | ✅ |
 | mobilenet_v3_small | ✅ | ❌ import | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-系列長を動的にしたもの（`fp32_dynamic_seq`）は、LSTM は `torch.export` の段階で失敗し（Core ATen 分解でループが展開され系列長が定数に特殊化される）、
-Transformer は export できましたがインポートで失敗しました。同じ Transformer の ONNX（動的系列長）は動きます。
+系列長を動的にした場合は、次のとおりでした。
+
+| model | fp32_dynamic_seq | fp32_dynamic_seq_nosym（回避策） | onnx_fp32_dynamic_seq |
+|---|---|---|---|
+| lstm | ❌ export | ❌ export | ❌ export |
+| transformer | ❌ import | ✅ | ✅ |
+
+LSTM は、時刻のループが展開されて系列長が定数に特殊化されるため、`torch.export` の段階で失敗します（回避策でも同じです）。
 
 ### 動的 batch が失敗する理由
 
@@ -164,10 +171,22 @@ TorchLayerImportException: torch.ops.aten.sym_size.int: Named symbolic ints are 
 TorchImportException: Model contains unsupported operator(s): _operator.mul
 ```
 
-1 つ目は `torch.flatten(x, 1)` のように、batch のサイズを取り出して `view` に渡す処理で出ます。`.pt2` の `model.json` では
-`sym_size.int` の出力が `{"as_sym_int": {"as_name": "sym_size_int_1"}}` と名前付きで書かれますが、Sentis の
-`TorchModelConverter.SetOutputSymInt` は `as_name` を受け付けません。2 つ目は LSTM / MultiheadAttention 内部で
-batch と他の次元の積を計算する処理で、Python の `operator.mul` がグラフに残るためです。
+どちらも、動的な次元のサイズを使う形状計算から生まれます。
+
+- **`sym_size.int`:** 動的な次元のサイズを取り出すノードです。`.pt2` の `model.json` では、その出力が
+  `{"as_sym_int": {"as_name": "sym_size_int_1"}}` と名前付きで書かれますが、Sentis の `TorchModelConverter.SetOutputSymInt` は
+  `as_name` を受け付けません。
+- **`_operator.mul`:** `batch × 系列長` のようなサイズの掛け算が、Python の `operator.mul` としてグラフに残ったものです。
+  Sentis の対応演算は `torch.ops.aten.*` だけなので、未対応として拒否されます。
+
+グラフを調べると、次の処理がこれらを生んでいました。
+
+| 処理 | Core ATen での形 |
+|---|---|
+| `torch.flatten(x, 1)`（CNN の分類ヘッド） | `view(sym_size(x, 0), -1)` |
+| 3 次元入力の `nn.Linear`（Transformer の各全結合層） | `view(B * S, E)` → `mm` → `view(B, S, D)` |
+| `nn.MultiheadAttention` の head 分割 | `view(S, B * H, D)` |
+| `nn.LSTM`（初期状態の作成、出力の `stack`） | `zeros(B, H)`、`cat` → `view(B, S, H)` |
 
 形状計算が出てこない Linear / MLP の動的 batch は、batch=4 の入力でも PyTorch と一致しました（最大絶対誤差 1e-7 以下）。
 
@@ -192,6 +211,76 @@ model.avgpool = GlobalMeanPool(keepdim=False)   # 後ろの flatten(x, 1) は 2 
 MobileNetV3 は SE ブロックの中にも `AdaptiveAvgPool2d(1)`（属性名も `avgpool`）があるので、そちらは `keepdim=True` に置き換えます。
 これで CNN / ResNet18 / MobileNetV3 の動的 batch がインポートでき、batch=1 と batch=4 のどちらも PyTorch と一致しました
 （最大絶対誤差 ResNet18: 3.8e-6 / 6.7e-6、MobileNetV3: 1.4e-5 / 1.3e-5）。
+
+### 回避策: Transformer は `view` を使わずに書く
+
+Transformer では、全結合層と head 分割の両方が `view` を使います。そこで、次の 2 つに置き換えます。
+
+- 3 次元入力の `nn.Linear` → kernel サイズ 1 の `conv1d`（`aten.convolution` は `view` を使わない）
+- `nn.MultiheadAttention` → head ごとに別の射影を持ち、`bmm` で注意を計算して `cat` で結合する
+
+```python
+import math
+
+import torch
+
+
+class TokenLinear(torch.nn.Module):
+    """(B, S, E) の最後の次元への nn.Linear を、kernel 1 の conv1d で書いたもの"""
+    def __init__(self, weight, bias):
+        super().__init__()
+        self.weight = torch.nn.Parameter(weight.detach().clone().unsqueeze(-1))  # (out, in, 1)
+        self.bias = torch.nn.Parameter(bias.detach().clone())
+
+    def forward(self, x):
+        return torch.nn.functional.conv1d(x.transpose(1, 2), self.weight, self.bias).transpose(1, 2)
+
+
+class HeadwiseSelfAttention(torch.nn.Module):
+    """nn.MultiheadAttention(batch_first=True) と同じ計算を、batch / 系列の reshape なしで行う"""
+    batch_first = False  # TransformerEncoderLayer の高速パス（MultiheadAttention 前提）を通らないようにする
+
+    def __init__(self, mha):
+        super().__init__()
+        e, h = mha.embed_dim, mha.num_heads
+        d = e // h
+        self.scale = 1.0 / math.sqrt(d)
+        w, b = mha.in_proj_weight, mha.in_proj_bias
+        heads = lambda off: torch.nn.ModuleList(
+            TokenLinear(w[off + i * d : off + (i + 1) * d], b[off + i * d : off + (i + 1) * d]) for i in range(h))
+        self.q, self.k, self.v = heads(0), heads(e), heads(2 * e)
+        self.out = TokenLinear(mha.out_proj.weight, mha.out_proj.bias)
+
+    def forward(self, query, key, value, attn_mask=None, key_padding_mask=None, **_):
+        out = [torch.softmax(torch.bmm(q(query), k(key).transpose(1, 2)) * self.scale, dim=-1).bmm(v(value))
+               for q, k, v in zip(self.q, self.k, self.v)]
+        return self.out(torch.cat(out, dim=-1)), None
+
+
+for layer in model.encoder.layers:  # nn.TransformerEncoderLayer(batch_first=True)
+    layer.self_attn = HeadwiseSelfAttention(layer.self_attn)
+    layer.linear1 = TokenLinear(layer.linear1.weight, layer.linear1.bias)
+    layer.linear2 = TokenLinear(layer.linear2.weight, layer.linear2.bias)
+```
+
+重みはそのまま移すので、学習済みモデルにも使えます（マスクを使うモデルには、この形では使えません）。
+
+### 回避策: LSTM は時刻ごとの計算を自分で書く
+
+LSTM は、各時刻のゲート計算を 2 次元の `nn.Linear`（`addmm`）だけで書きます。初期状態は 0 なので、`zeros(B, H)` を作らずに
+最初の時刻だけ再帰項を省きます。出力は `stack` ではなく `unsqueeze` + `cat` で結合します（`stack` は `cat` + `view` に分解されるため）。
+コードはリポジトリの `python/pytorch/export.py`（`UnrolledLSTM`）にあります。
+
+### 回避策の結果
+
+| model / 動的にした次元 | Sentis のレイヤー数（元 → 回避策） | CPU p50（静的 → 回避策） | PyTorch との最大絶対誤差 |
+|---|---|---|---|
+| transformer / batch | 123 → 111 | 3.1 → 3.0 ms | batch=1: 5.2e-8、batch=4: 1.5e-7 |
+| transformer / 系列長 | 123 → 111 | 3.1 → 3.1 ms | 系列長 16: 5.2e-8、32: 5.2e-8 |
+| lstm / batch | 765 → 670 | 14.4 → 11.3 ms | batch=1: 1.5e-8、batch=4: 1.9e-8 |
+
+どれも PyTorch の元のモデルと一致し、遅くもなりませんでした（Unity Editor、CPU バックエンド）。LSTM はレイヤー数が減った分だけ
+速くなっていますが、それでも ONNX（`LSTM` レイヤー、2.0 ms）には及びません。また、LSTM は変換後のサイズが 0.77MB から 1.21MB に増えました。
 
 ## 結果2: 数値誤差
 
@@ -361,11 +450,13 @@ GPUCompute を実行せず「未計測」として記録しているので、本
 `.pt2` の直接インポートは、ONNX エクスポートで詰まりがちなモデルを PyTorch のまま持ち込める点が魅力です。
 静的形状のモデルなら、数値は PyTorch と 1e-5 以下で一致しました。
 
-一方で、動的 batch はグラフの書き方に強く依存します。LSTM のように Core ATen への分解で形が大きく変わるモデルは、
-ONNX より遅くなります。現時点では、次の使い分けがよさそうです。
+一方で、動的形状はグラフの書き方に強く依存します。動的な次元を `view` / `reshape` に渡す処理があると、Sentis 2.6.1 では
+インポートできません。ただし、形状計算が出ない書き方に置き換えれば、Transformer や LSTM でも動的形状を使えました。
+また、LSTM のように Core ATen への分解で形が大きく変わるモデルは、ONNX より遅くなります。現時点では、次の使い分けがよさそうです。
 
-- 静的形状で、畳み込みが中心のモデル → `.pt2` でそのまま使える
-- 動的 batch が必要 → `.pt2` ならグローバルプールの書き換えなどで `sym_size` を消す。だめなら ONNX
+- 静的形状のモデル → `.pt2` でそのまま使える
+- 動的 batch / 系列長が必要 → `.pt2` なら、`sym_size` と `_operator.*` がグラフに出ない書き方に置き換える
+  （`torch.export` 後の `ep.graph` を見れば、Unity に入れる前に確認できる）。置き換えが難しければ ONNX
 - LSTM / GRU など、ONNX で専用演算になるモデル → ONNX の方が速い
 
 ## 参考リンク

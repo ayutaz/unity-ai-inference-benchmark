@@ -128,11 +128,64 @@ def patch_transformer_encoder(model: torch.nn.Module) -> int:
     return count
 
 
+class UnrolledLSTM(torch.nn.Module):
+    """``nn.LSTM(batch_first=True)`` with a zero initial state, written per time step with 2-D ``addmm`` only.
+
+    ``aten.lstm`` is decomposed by torch.export into cell ops that build ``zeros(B, H)`` and reshape with
+    ``_operator.mul`` under a dynamic batch; here the first step simply has no recurrent term, and the outputs are
+    joined with ``unsqueeze`` + ``cat`` (``stack`` decomposes into ``cat`` + ``view(B, ...)``)."""
+
+    def __init__(self, lstm: torch.nn.LSTM):
+        super().__init__()
+        if not lstm.batch_first or lstm.bidirectional or lstm.proj_size:
+            raise ValueError("only batch_first, unidirectional LSTMs without projection are supported")
+        self.layers = torch.nn.ModuleList()
+        for i in range(lstm.num_layers):
+            ih = torch.nn.Linear(lstm.input_size if i == 0 else lstm.hidden_size, 4 * lstm.hidden_size)
+            hh = torch.nn.Linear(lstm.hidden_size, 4 * lstm.hidden_size, bias=False)
+            with torch.no_grad():
+                ih.weight.copy_(getattr(lstm, f"weight_ih_l{i}"))
+                ih.bias.copy_(getattr(lstm, f"bias_ih_l{i}") + getattr(lstm, f"bias_hh_l{i}"))
+                hh.weight.copy_(getattr(lstm, f"weight_hh_l{i}"))
+            self.layers.append(torch.nn.ModuleList([ih, hh]))
+
+    def forward(self, x, hx=None):
+        if hx is not None:
+            raise NotImplementedError("an explicit initial state is not supported")
+        steps = [x[:, t] for t in range(x.shape[1])]
+        for ih, hh in self.layers:
+            h = c = None
+            out = []
+            for xt in steps:
+                gates = ih(xt) if h is None else ih(xt) + hh(h)
+                i, f, g, o = gates.chunk(4, dim=1)
+                i, f, g, o = torch.sigmoid(i), torch.sigmoid(f), torch.tanh(g), torch.sigmoid(o)
+                c = i * g if c is None else f * c + i * g
+                h = o * torch.tanh(c)
+                out.append(h)
+            steps = out
+        return torch.cat([h.unsqueeze(1) for h in steps], dim=1), None
+
+
+def patch_lstm(model: torch.nn.Module) -> int:
+    """Replace every ``nn.LSTM`` with ``UnrolledLSTM`` in place (dynamic batch only: the time loop stays unrolled,
+    as in torch.export's own decomposition, so the sequence length cannot be dynamic). Returns the count."""
+    count = 0
+    for parent in model.modules():
+        for name, child in list(parent.named_children()):
+            if isinstance(child, torch.nn.LSTM):
+                setattr(parent, name, UnrolledLSTM(child))
+                count += 1
+    return count
+
+
 def patch_for_dynamic_shapes(model: torch.nn.Module) -> list[str]:
     """Apply every symbolic-shape workaround that matches the model; returns a description of each applied patch."""
     done = []
     if n := patch_global_pool(model):
         done.append(f"{n} AdaptiveAvgPool2d(1) -> mean(dim=(2,3))")
+    if n := patch_lstm(model):
+        done.append(f"{n} LSTM: per-step addmm cell, no zeros(B, H) initial state, unsqueeze + cat output")
     if n := patch_transformer_encoder(model):
         done.append(f"{n} TransformerEncoderLayer: linear -> kernel-1 conv1d, attention per head with bmm (no view)")
     return done

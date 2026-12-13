@@ -202,3 +202,16 @@ def test_generate_symbolic_free_variants(tmp_path):
         assert not any("sym_size" in op or op.startswith("_operator.") for op in e.source_ops), e.source_ops
     assert by_id["pytorch/transformer/fp32_dynamic_seq_nosym"].extra_input_sets[0]["tag"] == "s32"
     assert by_id["pytorch/transformer/fp32_dynamic_nosym"].extra_input_sets[0]["tag"] == "b4"
+
+
+def test_lstm_patch_allows_dynamic_batch():
+    spec = models.ZOO["lstm"]
+    model = spec.build()
+    x2, x4 = spec.example_inputs(batch=2), spec.example_inputs(batch=4)
+    ref2, ref4 = model(*x2), model(*x4)
+    assert export.patch_lstm(model) == 1
+    ep = export.export_program(model, x2, export.dynamic_batch(spec))
+    ops = export.exported_ops(ep)
+    assert not any("sym_size" in op or op.startswith("_operator.") for op in ops), ops
+    torch.testing.assert_close(ep.module()(*x2), ref2, rtol=1e-5, atol=1e-5)
+    torch.testing.assert_close(ep.module()(*x4), ref4, rtol=1e-5, atol=1e-5)
