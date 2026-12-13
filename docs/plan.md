@@ -104,6 +104,15 @@ results/  raw(JSON) → 集計(CSV/MD) → グラフ(PNG)
 - [x] 12. GitHub Actions（lint/test、torch-compat、models artifact、dependabot）
 - [x] 13. README・再現手順
 
+### 追加調査（完了）
+
+- [x] A1. 動的形状: Transformer（MultiheadAttention の head 分割、3 次元 Linear）と LSTM（`zeros(B, H)`、`stack`）が `sym_size` / `_operator.mul` を生むことを特定。
+  `export.patch_for_dynamic_shapes` で置き換え、Transformer の動的 batch / 系列長、LSTM の動的 batch を Editor / Player で確認（PyTorch と一致）
+- [x] A2. DRQ の `Conv.Execute` NRE: `Conv.Execute` が Int の重みを `as Tensor<float>` で取り出して null になる（ソースで確認）
+- [x] A3. DRQ のしきい値: SavedModel 経路で 1024 要素以上が INT8（実測、回帰テストあり）
+- [x] A4. MobileNetV3 INT8 の `MUL` NRE: SE の hard-sigmoid（float 扱いの活性値 × Int 扱いの int8 定数）で `Mul.InferPartial` が null を受け取る
+- [x] A5. 記事をブログの書き方に合わせて整理
+
 ### 環境起因の未完了項目
 
 - **GPUCompute の計測**: 実行時点で GPU の VRAM が 16194/16376 MiB 使用済みで、`D3D11CreateDevice(HARDWARE)` /
