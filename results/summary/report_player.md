@@ -1,8 +1,8 @@
 # Unity player results
 
 - import ok: 0/0
-- CPU inference ok: 102/104
-- GPUCompute inference ok: 0/0 (skipped 104)
+- CPU inference ok: 105/107
+- GPUCompute inference ok: 0/0 (skipped 107)
 
 ## litert
 
@@ -110,15 +110,15 @@
 
 ### status (CPU, batch 1)
 
-| model | bf16 | fp16 | fp32_dynamic | fp32_dynamic_nosym | fp32_static | fp32_static+sentis_fp16 | fp32_static+sentis_uint8 | onnx_fp32 | onnx_fp32_dynamic | fp32_dynamic_seq | onnx_fp32_dynamic_seq |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| cnn | ✅ | ✅ | not in build | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | - | - |
-| linear_relu | ✅ | ✅ | ✅ | - | ✅ | ✅ | ✅ | ✅ | ✅ | - | - |
-| lstm | ✅ | ✅ | not in build | - | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ export | ❌ export |
-| mlp | ✅ | ✅ | ✅ | - | ✅ | ✅ | ✅ | ✅ | ✅ | - | - |
-| mobilenet_v3_small | ✅ | ✅ | not in build | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | - | - |
-| resnet18 | ✅ | ✅ | not in build | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | - | - |
-| transformer | ✅ | ✅ | not in build | - | ✅ | ✅ | ✅ | ✅ | ✅ | not in build | ✅ |
+| model | bf16 | fp16 | fp32_dynamic | fp32_dynamic_nosym | fp32_static | fp32_static+sentis_fp16 | fp32_static+sentis_uint8 | onnx_fp32 | onnx_fp32_dynamic | fp32_dynamic_seq | onnx_fp32_dynamic_seq | fp32_dynamic_seq_nosym |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cnn | ✅ | ✅ | not in build | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | - | - | - |
+| linear_relu | ✅ | ✅ | ✅ | - | ✅ | ✅ | ✅ | ✅ | ✅ | - | - | - |
+| lstm | ✅ | ✅ | not in build | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ export | ❌ export | ❌ export |
+| mlp | ✅ | ✅ | ✅ | - | ✅ | ✅ | ✅ | ✅ | ✅ | - | - | - |
+| mobilenet_v3_small | ✅ | ✅ | not in build | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | - | - | - |
+| resnet18 | ✅ | ✅ | not in build | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | - | - | - |
+| transformer | ✅ | ✅ | not in build | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | not in build | ✅ | ✅ |
 
 ### details
 
@@ -127,7 +127,7 @@
 | pytorch/cnn/bf16 | - | - | 0.2865 | 9 | 0.0955 | ok | 0.2966 | 0.3078 | skipped | - | 6.31e-04 | 1 |
 | pytorch/cnn/fp16 | - | - | 0.4351 | 9 | 0.0955 | ok | 0.3051 | 0.3104 | skipped | - | 6.31e-05 | 1 |
 | pytorch/cnn/fp32_dynamic | - | - | - | 0 | - | - | - | - | - | - | - | - |
-| pytorch/cnn/fp32_dynamic_nosym | - | - | 0.2493 | 8 | 0.0958 | ok | 0.2786 | 0.2839 | skipped | - | 2.98e-08 | 1 |
+| pytorch/cnn/fp32_dynamic_nosym | - | - | 0.2075 | 8 | 0.0958 | ok | 0.241 | 0.2465 | skipped | - | 2.98e-08 | 1 |
 | pytorch/cnn/fp32_static | - | - | 0.3739 | 9 | 0.0955 | ok | 0.303 | 0.3101 | skipped | - | 1.86e-08 | 1 |
 | pytorch/cnn/fp32_static+sentis_fp16 | - | - | 0.3568 | 16 | 0.0503 | ok | 0.3197 | 0.3346 | skipped | - | 5.88e-05 | 1 |
 | pytorch/cnn/fp32_static+sentis_uint8 | - | - | 0.1923 | 16 | 0.0274 | ok | 0.3043 | 0.3106 | skipped | - | 0.0013 | 1 |
@@ -162,7 +162,7 @@
 | pytorch/mobilenet_v3_small/bf16 | - | - | 12.42 | 201 | 9.726 | ok | 10.21 | 10 | skipped | - | 0.5712 | 1 |
 | pytorch/mobilenet_v3_small/fp16 | - | - | 9.732 | 201 | 9.726 | ok | 9.382 | 9.788 | skipped | - | 0.0598 | 1 |
 | pytorch/mobilenet_v3_small/fp32_dynamic | - | - | - | 0 | - | - | - | - | - | - | - | - |
-| pytorch/mobilenet_v3_small/fp32_dynamic_nosym | - | - | 9.376 | 200 | 9.74 | ok | 9.648 | 9.237 | skipped | - | 1.38e-05 | 1 |
+| pytorch/mobilenet_v3_small/fp32_dynamic_nosym | - | - | 10.83 | 200 | 9.74 | ok | 9.101 | 8.914 | skipped | - | 1.38e-05 | 1 |
 | pytorch/mobilenet_v3_small/fp32_static | - | - | 7.699 | 201 | 9.726 | ok | 9.727 | 9.987 | skipped | - | 1.14e-05 | 1 |
 | pytorch/mobilenet_v3_small/fp32_static+sentis_fp16 | - | - | 8.535 | 307 | 4.906 | ok | 11.39 | 11.83 | skipped | - | 0.0331 | 1 |
 | pytorch/mobilenet_v3_small/fp32_static+sentis_uint8 | - | - | 15.17 | 307 | 2.491 | ok | 11.04 | 11.16 | skipped | - | 5.075 | 0 |
@@ -191,7 +191,7 @@
 | pytorch/resnet18/bf16 | - | - | 24.85 | 46 | 44.59 | ok | 26.88 | 26.83 | skipped | - | 0.0865 | 1 |
 | pytorch/resnet18/fp16 | - | - | 24.66 | 46 | 44.59 | ok | 24.25 | 25.42 | skipped | - | 0.0118 | 1 |
 | pytorch/resnet18/fp32_dynamic | - | - | - | 0 | - | - | - | - | - | - | - | - |
-| pytorch/resnet18/fp32_dynamic_nosym | - | - | 20.94 | 45 | 44.59 | ok | 24.22 | 23.21 | skipped | - | 3.81e-06 | 1 |
+| pytorch/resnet18/fp32_dynamic_nosym | - | - | 16.18 | 45 | 44.59 | ok | 21.05 | 20.76 | skipped | - | 3.81e-06 | 1 |
 | pytorch/resnet18/fp32_static | - | - | 18.92 | 46 | 44.59 | ok | 22.43 | 24 | skipped | - | 4.77e-06 | 1 |
 | pytorch/resnet18/fp32_static+sentis_fp16 | - | - | 17.94 | 87 | 22.31 | ok | 39.62 | 41.58 | skipped | - | 0.0075 | 1 |
 | pytorch/resnet18/fp32_static+sentis_uint8 | - | - | 77.92 | 87 | 11.17 | ok | 34.92 | 36.22 | skipped | - | 0.6933 | 1 |
@@ -207,6 +207,10 @@
 | pytorch/transformer/onnx_fp32 | - | - | 0.7659 | 72 | 0.2678 | ok | 0.8619 | 0.8678 | skipped | - | 1.04e-07 | 1 |
 | pytorch/transformer/onnx_fp32_dynamic | - | - | 1.148 | 78 | 0.2728 | ok | 0.9951 | 1.01 | skipped | - | 1.04e-07 | 1 |
 | pytorch/transformer/onnx_fp32_dynamic_seq | - | - | 1.09 | 78 | 0.2735 | ok | 0.9365 | 0.9439 | skipped | - | 1.04e-07 | 1 |
+| pytorch/lstm/fp32_dynamic_nosym | - | - | 12.75 | 670 | 1.211 | ok | 3.535 | 3.521 | skipped | - | 1.49e-08 | - |
+| pytorch/lstm/fp32_dynamic_seq_nosym | - | - | - | 0 | - | - | - | - | - | - | - | - |
+| pytorch/transformer/fp32_dynamic_nosym | - | - | 2.748 | 111 | 0.289 | ok | 1.666 | 1.645 | skipped | - | 5.22e-08 | 1 |
+| pytorch/transformer/fp32_dynamic_seq_nosym | - | - | 1.655 | 111 | 0.2873 | ok | 1.725 | 1.756 | skipped | - | 5.22e-08 | 1 |
 
 ### graph structure (Sentis layers after import)
 
@@ -253,3 +257,6 @@
 | pytorch/transformer/onnx_fp32 | 72 | 267080 | Reshape:18 Transpose:14 Dense:7 Select:6 Add:4 LayerNormalization:4 MatMul:4 ScalarMad:4 |
 | pytorch/transformer/onnx_fp32_dynamic | 78 | 267136 | Reshape:22 Transpose:16 Dense:7 Select:6 Add:4 LayerNormalization:4 MatMul:4 ScalarMad:4 |
 | pytorch/transformer/onnx_fp32_dynamic_seq | 78 | 267136 | Reshape:22 Transpose:16 Dense:7 Select:6 Add:4 LayerNormalization:4 MatMul:4 ScalarMad:4 |
+| pytorch/lstm/fp32_dynamic_nosym | 670 | 1136008 | Mul:118 Sigmoid:118 Add:117 Tanh:80 MatMul:79 ScalarMad:76 Split:40 Select:21 |
+| pytorch/transformer/fp32_dynamic_nosym | 111 | 270380 | Conv:30 Transpose:30 MatMul:17 ScalarMad:12 Softmax:8 Add:5 LayerNormalization:4 Concat:2 |
+| pytorch/transformer/fp32_dynamic_seq_nosym | 111 | 270380 | Conv:30 Transpose:30 MatMul:17 ScalarMad:12 Softmax:8 Add:5 LayerNormalization:4 Concat:2 |

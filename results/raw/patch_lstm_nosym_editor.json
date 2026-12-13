@@ -1,0 +1,978 @@
+{
+    "environment": {
+        "timestampUtc": "2026-12-13T14:15:25.7686578Z",
+        "runner": "editor",
+        "unityVersion": "6000.7.0f1",
+        "sentisVersion": "2.6.1",
+        "platform": "WindowsEditor",
+        "scriptingBackend": "Mono",
+        "isDevelopmentBuild": true,
+        "graphicsDeviceType": "Direct3D11",
+        "graphicsDeviceName": "Microsoft Basic Render Driver",
+        "graphicsMemoryMB": 32724,
+        "processorType": "AMD Ryzen 9 5900X 12-Core Processor ",
+        "processorCount": 24,
+        "systemMemoryMB": 65448,
+        "operatingSystem": "Windows 11  (10.0.22631)",
+        "supportsComputeShaders": true,
+        "supportsGpuRecorder": true,
+        "hardwareGpu": false
+    },
+    "config": {
+        "warmup": 20,
+        "iterations": 100,
+        "trials": 5,
+        "importTrials": 5,
+        "loadTrials": 5,
+        "extraSetIterations": 20,
+        "gpuTimerFrames": 0
+    },
+    "models": [
+        {
+            "id": "pytorch/lstm/fp32_dynamic",
+            "track": "pytorch",
+            "model": "lstm",
+            "variant": "fp32_dynamic",
+            "format": "pt2",
+            "precision": "fp32",
+            "category": "model",
+            "task": "regression",
+            "exportOk": true,
+            "exportError": "",
+            "sourceFileBytes": 998226,
+            "sentisSerializedBytes": 0,
+            "sentisQuantize": "",
+            "quantizeMs": -1.0,
+            "import": {
+                "attempted": true,
+                "ok": false,
+                "times": {
+                    "n": 5,
+                    "mean": 509.65564000000006,
+                    "std": 25.364756752687356,
+                    "min": 483.2022,
+                    "max": 543.9526,
+                    "p50": 499.7993,
+                    "p95": 540.75352,
+                    "p99": 543.312784,
+                    "nTrials": 1,
+                    "trialMeanStd": 0.0,
+                    "trialMeans": [
+                        509.65564000000006
+                    ],
+                    "available": true
+                },
+                "errors": [
+                    "TorchImportException: Model contains unsupported operators or data types. See errors for details.",
+                    "Model contains unsupported operator(s): _operator.mul",
+                    "Asset import failed, \"Assets/Models/pytorch/lstm/fp32_dynamic.pt2\" > TorchImportException: Model contains unsupported operators or data types. See errors for details."
+                ],
+                "warnings": [],
+                "signature": "",
+                "availableSignatures": []
+            },
+            "loadOk": false,
+            "loadError": "no ModelAsset",
+            "load": {
+                "n": 0,
+                "mean": 0.0,
+                "std": 0.0,
+                "min": 0.0,
+                "max": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "p99": 0.0,
+                "nTrials": 0,
+                "trialMeanStd": 0.0,
+                "trialMeans": [],
+                "available": true
+            },
+            "memBeforeLoad": {
+                "processPrivateBytes": -1,
+                "processWorkingSetBytes": -1,
+                "unityAllocatedBytes": 0,
+                "unityReservedBytes": 0,
+                "monoUsedBytes": 0,
+                "vramLocalBytes": -1,
+                "vramNonLocalBytes": -1,
+                "vramNote": ""
+            },
+            "memAfterLoad": {
+                "processPrivateBytes": -1,
+                "processWorkingSetBytes": -1,
+                "unityAllocatedBytes": 0,
+                "unityReservedBytes": 0,
+                "monoUsedBytes": 0,
+                "vramLocalBytes": -1,
+                "vramNonLocalBytes": -1,
+                "vramNote": ""
+            },
+            "graph": {
+                "layerCount": 0,
+                "constantCount": 0,
+                "constantBytes": 0,
+                "layerHistogram": [],
+                "inputs": [],
+                "outputs": [],
+                "producer": ""
+            },
+            "runs": []
+        },
+        {
+            "id": "pytorch/lstm/fp32_dynamic_nosym",
+            "track": "pytorch",
+            "model": "lstm",
+            "variant": "fp32_dynamic_nosym",
+            "format": "pt2",
+            "precision": "fp32",
+            "category": "model",
+            "task": "regression",
+            "exportOk": true,
+            "exportError": "",
+            "sourceFileBytes": 849624,
+            "sentisSerializedBytes": 1269676,
+            "sentisQuantize": "",
+            "quantizeMs": -1.0,
+            "import": {
+                "attempted": true,
+                "ok": true,
+                "times": {
+                    "n": 5,
+                    "mean": 619.75588,
+                    "std": 58.25522248255515,
+                    "min": 555.5218,
+                    "max": 704.7664,
+                    "p50": 628.8928,
+                    "p95": 690.58844,
+                    "p99": 701.930808,
+                    "nTrials": 1,
+                    "trialMeanStd": 0.0,
+                    "trialMeans": [
+                        619.75588
+                    ],
+                    "available": true
+                },
+                "errors": [],
+                "warnings": [],
+                "signature": "",
+                "availableSignatures": []
+            },
+            "loadOk": true,
+            "loadError": "",
+            "load": {
+                "n": 5,
+                "mean": 30.63342,
+                "std": 11.03423023694902,
+                "min": 20.5155,
+                "max": 42.8964,
+                "p50": 24.4254,
+                "p95": 42.78644,
+                "p99": 42.874408,
+                "nTrials": 1,
+                "trialMeanStd": 0.0,
+                "trialMeans": [
+                    30.63342
+                ],
+                "available": true
+            },
+            "memBeforeLoad": {
+                "processPrivateBytes": 1259864064,
+                "processWorkingSetBytes": 1133641728,
+                "unityAllocatedBytes": 371648372,
+                "unityReservedBytes": 998449152,
+                "monoUsedBytes": 33312768,
+                "vramLocalBytes": 0,
+                "vramNonLocalBytes": 0,
+                "vramNote": "Microsoft Basic Render Driver"
+            },
+            "memAfterLoad": {
+                "processPrivateBytes": 1260060672,
+                "processWorkingSetBytes": 1135816704,
+                "unityAllocatedBytes": 372324221,
+                "unityReservedBytes": 998449152,
+                "monoUsedBytes": 25272320,
+                "vramLocalBytes": 0,
+                "vramNonLocalBytes": 0,
+                "vramNote": "Microsoft Basic Render Driver"
+            },
+            "graph": {
+                "layerCount": 670,
+                "constantCount": 222,
+                "constantBytes": 1136008,
+                "layerHistogram": [
+                    {
+                        "op": "Mul",
+                        "count": 118
+                    },
+                    {
+                        "op": "Sigmoid",
+                        "count": 118
+                    },
+                    {
+                        "op": "Add",
+                        "count": 117
+                    },
+                    {
+                        "op": "Tanh",
+                        "count": 80
+                    },
+                    {
+                        "op": "MatMul",
+                        "count": 79
+                    },
+                    {
+                        "op": "ScalarMad",
+                        "count": 76
+                    },
+                    {
+                        "op": "Split",
+                        "count": 40
+                    },
+                    {
+                        "op": "Select",
+                        "count": 21
+                    },
+                    {
+                        "op": "Unsqueeze",
+                        "count": 20
+                    },
+                    {
+                        "op": "Concat",
+                        "count": 1
+                    }
+                ],
+                "inputs": [
+                    "x:Float:(d0, 20, 16)"
+                ],
+                "outputs": [
+                    "addmm_40"
+                ],
+                "producer": "Script"
+            },
+            "runs": [
+                {
+                    "backend": "CPU",
+                    "inputTag": "b1",
+                    "ok": true,
+                    "skipped": false,
+                    "error": "",
+                    "workerCreateMs": 6.6195,
+                    "firstInferenceMs": 37.3473,
+                    "schedule": {
+                        "n": 500,
+                        "mean": 11.185253800000002,
+                        "std": 2.34719671464495,
+                        "min": 7.0827,
+                        "max": 23.6265,
+                        "p50": 10.81355,
+                        "p95": 15.222689999999998,
+                        "p99": 18.22728,
+                        "nTrials": 5,
+                        "trialMeanStd": 1.4687741708154767,
+                        "trialMeans": [
+                            9.878528,
+                            10.618724000000004,
+                            12.775248999999997,
+                            12.746830999999995,
+                            9.906937000000003
+                        ],
+                        "available": true
+                    },
+                    "resident": {
+                        "n": 500,
+                        "mean": 11.716955800000004,
+                        "std": 2.4605396954025474,
+                        "min": 7.2877,
+                        "max": 23.7273,
+                        "p50": 11.284500000000001,
+                        "p95": 15.902929999999998,
+                        "p99": 18.413445,
+                        "nTrials": 5,
+                        "trialMeanStd": 1.5901047603188605,
+                        "trialMeans": [
+                            10.283790999999994,
+                            11.167060999999997,
+                            13.479071999999999,
+                            13.348598999999997,
+                            10.306256000000001
+                        ],
+                        "available": true
+                    },
+                    "e2e": {
+                        "n": 500,
+                        "mean": 11.247822999999988,
+                        "std": 1.929534873825715,
+                        "min": 7.2176,
+                        "max": 18.5247,
+                        "p50": 11.17175,
+                        "p95": 14.62,
+                        "p99": 15.995108999999992,
+                        "nTrials": 5,
+                        "trialMeanStd": 0.8681905727652768,
+                        "trialMeans": [
+                            10.930971000000001,
+                            12.011105999999998,
+                            12.032709000000002,
+                            11.324229000000004,
+                            9.940100000000001
+                        ],
+                        "available": true
+                    },
+                    "download": {
+                        "n": 500,
+                        "mean": 0.005303800000000004,
+                        "std": 0.004836033498643286,
+                        "min": 0.0023,
+                        "max": 0.07,
+                        "p50": 0.0042,
+                        "p95": 0.010204999999999995,
+                        "p99": 0.015905999999999997,
+                        "nTrials": 5,
+                        "trialMeanStd": 0.001133322857794724,
+                        "trialMeans": [
+                            0.004097,
+                            0.005721,
+                            0.005960000000000001,
+                            0.006609,
+                            0.004132000000000001
+                        ],
+                        "available": true
+                    },
+                    "gpu": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": false
+                    },
+                    "gpuNote": "CPU backend",
+                    "gcAllocBytesPerSchedule": 1.748,
+                    "gcAllocBytesPerInferenceWithDownload": 50.482,
+                    "memBefore": {
+                        "processPrivateBytes": 1260126208,
+                        "processWorkingSetBytes": 1135910912,
+                        "unityAllocatedBytes": 372586365,
+                        "unityReservedBytes": 998449152,
+                        "monoUsedBytes": 26705920,
+                        "vramLocalBytes": 0,
+                        "vramNonLocalBytes": 0,
+                        "vramNote": "Microsoft Basic Render Driver"
+                    },
+                    "memAfterWorker": {
+                        "processPrivateBytes": 1260191744,
+                        "processWorkingSetBytes": 1135988736,
+                        "unityAllocatedBytes": 372850053,
+                        "unityReservedBytes": 998449152,
+                        "monoUsedBytes": 26857472,
+                        "vramLocalBytes": 0,
+                        "vramNonLocalBytes": 0,
+                        "vramNote": "Microsoft Basic Render Driver"
+                    },
+                    "memAfterRun": {
+                        "processPrivateBytes": 1242238976,
+                        "processWorkingSetBytes": 1135194112,
+                        "unityAllocatedBytes": 376908992,
+                        "unityReservedBytes": 998449152,
+                        "monoUsedBytes": 26660864,
+                        "vramLocalBytes": 0,
+                        "vramNonLocalBytes": 0,
+                        "vramNote": "Microsoft Basic Render Driver"
+                    },
+                    "outputs": [
+                        {
+                            "name": "addmm_40",
+                            "shape": [
+                                1,
+                                4
+                            ]
+                        }
+                    ],
+                    "errors": [
+                        {
+                            "reference": "pytorch",
+                            "outputIndex": 0,
+                            "comparable": true,
+                            "mae": 6.984919309616089e-9,
+                            "rmse": 8.586369880747876e-9,
+                            "maxAbs": 1.4901161193847656e-8,
+                            "refAbsMax": 0.10228279232978821,
+                            "n": 4,
+                            "hasNan": false,
+                            "top1": -1.0,
+                            "note": ""
+                        },
+                        {
+                            "reference": "onnxruntime",
+                            "outputIndex": 0,
+                            "comparable": true,
+                            "mae": 1.0710209608078003e-8,
+                            "rmse": 1.3203776328598918e-8,
+                            "maxAbs": 2.0489096641540527e-8,
+                            "refAbsMax": 0.10228278487920761,
+                            "n": 4,
+                            "hasNan": false,
+                            "top1": -1.0,
+                            "note": ""
+                        }
+                    ],
+                    "outputFiles": [
+                        "pytorch/lstm/fp32_dynamic_nosym/CPU_b1_0.npy"
+                    ]
+                },
+                {
+                    "backend": "CPU",
+                    "inputTag": "b4",
+                    "ok": true,
+                    "skipped": false,
+                    "error": "",
+                    "workerCreateMs": 1.3827,
+                    "firstInferenceMs": 14.0977,
+                    "schedule": {
+                        "n": 20,
+                        "mean": 12.84917,
+                        "std": 1.7838154082279867,
+                        "min": 10.2572,
+                        "max": 15.8562,
+                        "p50": 12.6082,
+                        "p95": 15.75151,
+                        "p99": 15.835262,
+                        "nTrials": 1,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [
+                            12.84917
+                        ],
+                        "available": true
+                    },
+                    "resident": {
+                        "n": 20,
+                        "mean": 13.4017,
+                        "std": 1.9842667650134251,
+                        "min": 10.5075,
+                        "max": 17.3087,
+                        "p50": 12.9329,
+                        "p95": 16.3188,
+                        "p99": 17.11072,
+                        "nTrials": 1,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [
+                            13.4017
+                        ],
+                        "available": true
+                    },
+                    "e2e": {
+                        "n": 20,
+                        "mean": 12.761045,
+                        "std": 1.2448161286648767,
+                        "min": 10.9798,
+                        "max": 16.3547,
+                        "p50": 12.70895,
+                        "p95": 14.357325000000001,
+                        "p99": 15.955224999999999,
+                        "nTrials": 1,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [
+                            12.761045
+                        ],
+                        "available": true
+                    },
+                    "download": {
+                        "n": 20,
+                        "mean": 0.00457,
+                        "std": 0.0025277616476575516,
+                        "min": 0.0025,
+                        "max": 0.0138,
+                        "p50": 0.00395,
+                        "p95": 0.007910000000000004,
+                        "p99": 0.01262199999999999,
+                        "nTrials": 1,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [
+                            0.00457
+                        ],
+                        "available": true
+                    },
+                    "gpu": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": false
+                    },
+                    "gpuNote": "CPU backend",
+                    "gcAllocBytesPerSchedule": 0.0,
+                    "gcAllocBytesPerInferenceWithDownload": 96.0,
+                    "memBefore": {
+                        "processPrivateBytes": 1242238976,
+                        "processWorkingSetBytes": 1135357952,
+                        "unityAllocatedBytes": 377030872,
+                        "unityReservedBytes": 998449152,
+                        "monoUsedBytes": 26669056,
+                        "vramLocalBytes": 0,
+                        "vramNonLocalBytes": 0,
+                        "vramNote": "Microsoft Basic Render Driver"
+                    },
+                    "memAfterWorker": {
+                        "processPrivateBytes": 1242247168,
+                        "processWorkingSetBytes": 1135362048,
+                        "unityAllocatedBytes": 377036256,
+                        "unityReservedBytes": 998449152,
+                        "monoUsedBytes": 26886144,
+                        "vramLocalBytes": 0,
+                        "vramNonLocalBytes": 0,
+                        "vramNote": "Microsoft Basic Render Driver"
+                    },
+                    "memAfterRun": {
+                        "processPrivateBytes": 1242247168,
+                        "processWorkingSetBytes": 1135738880,
+                        "unityAllocatedBytes": 377435719,
+                        "unityReservedBytes": 998449152,
+                        "monoUsedBytes": 26996736,
+                        "vramLocalBytes": 0,
+                        "vramNonLocalBytes": 0,
+                        "vramNote": "Microsoft Basic Render Driver"
+                    },
+                    "outputs": [
+                        {
+                            "name": "addmm_40",
+                            "shape": [
+                                4,
+                                4
+                            ]
+                        }
+                    ],
+                    "errors": [
+                        {
+                            "reference": "pytorch",
+                            "outputIndex": 0,
+                            "comparable": true,
+                            "mae": 4.540197551250458e-9,
+                            "rmse": 6.667254987767131e-9,
+                            "maxAbs": 1.862645149230957e-8,
+                            "refAbsMax": 0.13277849555015564,
+                            "n": 16,
+                            "hasNan": false,
+                            "top1": -1.0,
+                            "note": ""
+                        }
+                    ],
+                    "outputFiles": [
+                        "pytorch/lstm/fp32_dynamic_nosym/CPU_b4_0.npy"
+                    ]
+                },
+                {
+                    "backend": "GPUCompute",
+                    "inputTag": "b1",
+                    "ok": false,
+                    "skipped": true,
+                    "error": "GPU unavailable: graphics device is 'Microsoft Basic Render Driver' (Direct3D11). Not measured.",
+                    "workerCreateMs": 0.0,
+                    "firstInferenceMs": 0.0,
+                    "schedule": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "resident": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "e2e": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "download": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "gpu": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "gpuNote": "",
+                    "gcAllocBytesPerSchedule": 0.0,
+                    "gcAllocBytesPerInferenceWithDownload": 0.0,
+                    "memBefore": {
+                        "processPrivateBytes": 1242247168,
+                        "processWorkingSetBytes": 1135738880,
+                        "unityAllocatedBytes": 377394734,
+                        "unityReservedBytes": 998449152,
+                        "monoUsedBytes": 27004928,
+                        "vramLocalBytes": 0,
+                        "vramNonLocalBytes": 0,
+                        "vramNote": "Microsoft Basic Render Driver"
+                    },
+                    "memAfterWorker": {
+                        "processPrivateBytes": -1,
+                        "processWorkingSetBytes": -1,
+                        "unityAllocatedBytes": 0,
+                        "unityReservedBytes": 0,
+                        "monoUsedBytes": 0,
+                        "vramLocalBytes": -1,
+                        "vramNonLocalBytes": -1,
+                        "vramNote": ""
+                    },
+                    "memAfterRun": {
+                        "processPrivateBytes": -1,
+                        "processWorkingSetBytes": -1,
+                        "unityAllocatedBytes": 0,
+                        "unityReservedBytes": 0,
+                        "monoUsedBytes": 0,
+                        "vramLocalBytes": -1,
+                        "vramNonLocalBytes": -1,
+                        "vramNote": ""
+                    },
+                    "outputs": [],
+                    "errors": [],
+                    "outputFiles": []
+                },
+                {
+                    "backend": "GPUCompute",
+                    "inputTag": "b4",
+                    "ok": false,
+                    "skipped": true,
+                    "error": "GPU unavailable: graphics device is 'Microsoft Basic Render Driver' (Direct3D11). Not measured.",
+                    "workerCreateMs": 0.0,
+                    "firstInferenceMs": 0.0,
+                    "schedule": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "resident": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "e2e": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "download": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "gpu": {
+                        "n": 0,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "min": 0.0,
+                        "max": 0.0,
+                        "p50": 0.0,
+                        "p95": 0.0,
+                        "p99": 0.0,
+                        "nTrials": 0,
+                        "trialMeanStd": 0.0,
+                        "trialMeans": [],
+                        "available": true
+                    },
+                    "gpuNote": "",
+                    "gcAllocBytesPerSchedule": 0.0,
+                    "gcAllocBytesPerInferenceWithDownload": 0.0,
+                    "memBefore": {
+                        "processPrivateBytes": 1242247168,
+                        "processWorkingSetBytes": 1135738880,
+                        "unityAllocatedBytes": 377397781,
+                        "unityReservedBytes": 998449152,
+                        "monoUsedBytes": 27004928,
+                        "vramLocalBytes": 0,
+                        "vramNonLocalBytes": 0,
+                        "vramNote": "Microsoft Basic Render Driver"
+                    },
+                    "memAfterWorker": {
+                        "processPrivateBytes": -1,
+                        "processWorkingSetBytes": -1,
+                        "unityAllocatedBytes": 0,
+                        "unityReservedBytes": 0,
+                        "monoUsedBytes": 0,
+                        "vramLocalBytes": -1,
+                        "vramNonLocalBytes": -1,
+                        "vramNote": ""
+                    },
+                    "memAfterRun": {
+                        "processPrivateBytes": -1,
+                        "processWorkingSetBytes": -1,
+                        "unityAllocatedBytes": 0,
+                        "unityReservedBytes": 0,
+                        "monoUsedBytes": 0,
+                        "vramLocalBytes": -1,
+                        "vramNonLocalBytes": -1,
+                        "vramNote": ""
+                    },
+                    "outputs": [],
+                    "errors": [],
+                    "outputFiles": []
+                }
+            ]
+        },
+        {
+            "id": "pytorch/lstm/fp32_dynamic_seq",
+            "track": "pytorch",
+            "model": "lstm",
+            "variant": "fp32_dynamic_seq",
+            "format": "pt2",
+            "precision": "fp32",
+            "category": "model",
+            "task": "regression",
+            "exportOk": false,
+            "exportError": "UserError: Constraints violated (seq)! For more information, run with TORCH_LOGS=\"+dynamic\".\n  - You marked seq as dynamic but your code specialized it to be a constant (24). If you're using mark_dynamic, either remove it or use maybe_mark_dynamic. If you're using Dim.DYNAMIC, replace it with either Dim.STATIC or Dim.AUTO.\nSuggested fixes:\n  seq = 24\n\nThe error above occurred when calling torch.export.export. If you would like to view some more information about this error, and get a list of all other errors that may occur in your export call, you can replace your `export()` call with `draft_export()`.\nseq as dynamic but your code specialized it to be a constant (24). If you're using mark_dynamic, either remove it or use maybe_mark_dynamic. If you're using Dim.DYNAMIC, replace it with either Dim.STATIC or Dim.AUTO.\nSuggested fixes:\n  seq = 24\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\Users\\yuta\\Desktop\\Private\\unity-ai-inference-benchmark\\python\\pytorch\\export.py\", line 244, in try_export\n    ep = export_program(model, args, dynamic_shapes)\n  File \"C:\\Users\\yuta\\Desktop\\Private\\unity-ai-inference-benchmark\\python\\pytorch\\export.py\", line 32, in export_program\n    ep = torch.export.export(model, tuple(args), dynamic_shapes=dynamic_shapes)\n  File \"C:\\Users\\yuta\\Desktop\\Private\\unity-ai-inference-benchmark\\.venv\\Lib\\site-packages\\torch\\export\\__init__.py\", line 311, in export\n    raise e\ntorch._dynamo.exc.UserError: Constraints violated (seq)! For more information, run with TORCH_LOGS=\"+dynamic\".\n  - You marked seq as dynamic but your code specialized it to be a constant (24). If you're using mark_dynamic, either remove it or use maybe_mark_dynamic. If you're using Dim.DYNAMIC, replace it with either Dim.STATIC or Dim.AUTO.\nSuggested fixes:\n  seq = 24\n\nThe error above occurred when calling torch.export.export. If you would like to view some more information about this error, and get a list of all other errors that may occur in your export call, you can replace your `export()` call with `draft_export()`.\n",
+            "sourceFileBytes": 0,
+            "sentisSerializedBytes": 0,
+            "sentisQuantize": "",
+            "quantizeMs": -1.0,
+            "import": {
+                "attempted": false,
+                "ok": false,
+                "times": {
+                    "n": 0,
+                    "mean": 0.0,
+                    "std": 0.0,
+                    "min": 0.0,
+                    "max": 0.0,
+                    "p50": 0.0,
+                    "p95": 0.0,
+                    "p99": 0.0,
+                    "nTrials": 0,
+                    "trialMeanStd": 0.0,
+                    "trialMeans": [],
+                    "available": true
+                },
+                "errors": [],
+                "warnings": [],
+                "signature": "",
+                "availableSignatures": []
+            },
+            "loadOk": false,
+            "loadError": "export failed",
+            "load": {
+                "n": 0,
+                "mean": 0.0,
+                "std": 0.0,
+                "min": 0.0,
+                "max": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "p99": 0.0,
+                "nTrials": 0,
+                "trialMeanStd": 0.0,
+                "trialMeans": [],
+                "available": true
+            },
+            "memBeforeLoad": {
+                "processPrivateBytes": -1,
+                "processWorkingSetBytes": -1,
+                "unityAllocatedBytes": 0,
+                "unityReservedBytes": 0,
+                "monoUsedBytes": 0,
+                "vramLocalBytes": -1,
+                "vramNonLocalBytes": -1,
+                "vramNote": ""
+            },
+            "memAfterLoad": {
+                "processPrivateBytes": -1,
+                "processWorkingSetBytes": -1,
+                "unityAllocatedBytes": 0,
+                "unityReservedBytes": 0,
+                "monoUsedBytes": 0,
+                "vramLocalBytes": -1,
+                "vramNonLocalBytes": -1,
+                "vramNote": ""
+            },
+            "graph": {
+                "layerCount": 0,
+                "constantCount": 0,
+                "constantBytes": 0,
+                "layerHistogram": [],
+                "inputs": [],
+                "outputs": [],
+                "producer": ""
+            },
+            "runs": []
+        },
+        {
+            "id": "pytorch/lstm/fp32_dynamic_seq_nosym",
+            "track": "pytorch",
+            "model": "lstm",
+            "variant": "fp32_dynamic_seq_nosym",
+            "format": "pt2",
+            "precision": "fp32",
+            "category": "model",
+            "task": "regression",
+            "exportOk": false,
+            "exportError": "UserError: Constraints violated (seq)! For more information, run with TORCH_LOGS=\"+dynamic\".\n  - You marked seq as dynamic but your code specialized it to be a constant (24). If you're using mark_dynamic, either remove it or use maybe_mark_dynamic. If you're using Dim.DYNAMIC, replace it with either Dim.STATIC or Dim.AUTO.\nSuggested fixes:\n  seq = 24\n\nThe error above occurred when calling torch.export.export. If you would like to view some more information about this error, and get a list of all other errors that may occur in your export call, you can replace your `export()` call with `draft_export()`.\nseq as dynamic but your code specialized it to be a constant (24). If you're using mark_dynamic, either remove it or use maybe_mark_dynamic. If you're using Dim.DYNAMIC, replace it with either Dim.STATIC or Dim.AUTO.\nSuggested fixes:\n  seq = 24\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\Users\\yuta\\Desktop\\Private\\unity-ai-inference-benchmark\\python\\pytorch\\export.py\", line 244, in try_export\n    ep = export_program(model, args, dynamic_shapes)\n  File \"C:\\Users\\yuta\\Desktop\\Private\\unity-ai-inference-benchmark\\python\\pytorch\\export.py\", line 32, in export_program\n    ep = torch.export.export(model, tuple(args), dynamic_shapes=dynamic_shapes)\n  File \"C:\\Users\\yuta\\Desktop\\Private\\unity-ai-inference-benchmark\\.venv\\Lib\\site-packages\\torch\\export\\__init__.py\", line 311, in export\n    raise e\ntorch._dynamo.exc.UserError: Constraints violated (seq)! For more information, run with TORCH_LOGS=\"+dynamic\".\n  - You marked seq as dynamic but your code specialized it to be a constant (24). If you're using mark_dynamic, either remove it or use maybe_mark_dynamic. If you're using Dim.DYNAMIC, replace it with either Dim.STATIC or Dim.AUTO.\nSuggested fixes:\n  seq = 24\n\nThe error above occurred when calling torch.export.export. If you would like to view some more information about this error, and get a list of all other errors that may occur in your export call, you can replace your `export()` call with `draft_export()`.\n",
+            "sourceFileBytes": 0,
+            "sentisSerializedBytes": 0,
+            "sentisQuantize": "",
+            "quantizeMs": -1.0,
+            "import": {
+                "attempted": false,
+                "ok": false,
+                "times": {
+                    "n": 0,
+                    "mean": 0.0,
+                    "std": 0.0,
+                    "min": 0.0,
+                    "max": 0.0,
+                    "p50": 0.0,
+                    "p95": 0.0,
+                    "p99": 0.0,
+                    "nTrials": 0,
+                    "trialMeanStd": 0.0,
+                    "trialMeans": [],
+                    "available": true
+                },
+                "errors": [],
+                "warnings": [],
+                "signature": "",
+                "availableSignatures": []
+            },
+            "loadOk": false,
+            "loadError": "export failed",
+            "load": {
+                "n": 0,
+                "mean": 0.0,
+                "std": 0.0,
+                "min": 0.0,
+                "max": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "p99": 0.0,
+                "nTrials": 0,
+                "trialMeanStd": 0.0,
+                "trialMeans": [],
+                "available": true
+            },
+            "memBeforeLoad": {
+                "processPrivateBytes": -1,
+                "processWorkingSetBytes": -1,
+                "unityAllocatedBytes": 0,
+                "unityReservedBytes": 0,
+                "monoUsedBytes": 0,
+                "vramLocalBytes": -1,
+                "vramNonLocalBytes": -1,
+                "vramNote": ""
+            },
+            "memAfterLoad": {
+                "processPrivateBytes": -1,
+                "processWorkingSetBytes": -1,
+                "unityAllocatedBytes": 0,
+                "unityReservedBytes": 0,
+                "monoUsedBytes": 0,
+                "vramLocalBytes": -1,
+                "vramNonLocalBytes": -1,
+                "vramNote": ""
+            },
+            "graph": {
+                "layerCount": 0,
+                "constantCount": 0,
+                "constantBytes": 0,
+                "layerHistogram": [],
+                "inputs": [],
+                "outputs": [],
+                "producer": ""
+            },
+            "runs": []
+        }
+    ],
+    "totalSeconds": 19.173322199999998
+}

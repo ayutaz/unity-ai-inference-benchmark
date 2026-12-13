@@ -1,6 +1,10 @@
 {
   "editor": {
     "source": "results\\raw\\unity_editor_20261213_122744.json",
+    "merged_from": [
+      "patch_lstm_nosym_editor.json",
+      "patch_transformer_nosym_editor.json"
+    ],
     "environment": {
       "timestampUtc": "2026-12-13T03:29:18.1772380Z",
       "runner": "editor",
@@ -22,18 +26,18 @@
     },
     "success": {
       "import": {
-        "ok": 104,
-        "total": 132
+        "ok": 107,
+        "total": 135
       },
       "inference": {
         "CPU": {
-          "ok": 102,
-          "total": 104
+          "ok": 105,
+          "total": 107
         },
         "GPUCompute": {
           "ok": 0,
           "total": 0,
-          "skipped": 104
+          "skipped": 107
         }
       }
     },
@@ -50,6 +54,9 @@
   },
   "player": {
     "source": "results\\raw\\unity_player_20261213_132104.json",
+    "merged_from": [
+      "patch_nosym_player.json"
+    ],
     "environment": {
       "timestampUtc": "2026-12-13T04:21:24.8366136Z",
       "runner": "player",
@@ -76,13 +83,13 @@
       },
       "inference": {
         "CPU": {
-          "ok": 102,
-          "total": 104
+          "ok": 105,
+          "total": 107
         },
         "GPUCompute": {
           "ok": 0,
           "total": 0,
-          "skipped": 104
+          "skipped": 107
         }
       }
     },

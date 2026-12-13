@@ -10,13 +10,13 @@
     "processor": "AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD",
     "seed": 42
   },
-  "total_seconds": 154.55744600004982,
+  "total_seconds": 149.43767699995078,
   "entries": [
     {
       "id": "pytorch/linear_relu/fp32_static",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.214323900057934,
+      "convert_time_s": 2.621865599998273,
       "file_size_bytes": 10183,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -29,7 +29,7 @@
       "id": "pytorch/linear_relu/fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.414463400025852,
+      "convert_time_s": 0.3131227999692783,
       "file_size_bytes": 10514,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -42,7 +42,7 @@
       "id": "pytorch/linear_relu/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.30207289999816567,
+      "convert_time_s": 0.28231609996873885,
       "file_size_bytes": 9658,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -55,7 +55,7 @@
       "id": "pytorch/linear_relu/bf16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.43219030008185655,
+      "convert_time_s": 0.3139773999573663,
       "file_size_bytes": 9658,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -68,7 +68,7 @@
       "id": "pytorch/linear_relu/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.588136599981226,
+      "convert_time_s": 1.880089999991469,
       "file_size_bytes": 3086,
       "ops": [
         "Gemm",
@@ -80,7 +80,7 @@
       "id": "pytorch/linear_relu/onnx_fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.0377890999661759,
+      "convert_time_s": 0.9363591000437737,
       "file_size_bytes": 3116,
       "ops": [
         "Gemm",
@@ -92,7 +92,7 @@
       "id": "pytorch/linear_relu/fp32_static+sentis_fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.214323900057934,
+      "convert_time_s": 2.621865599998273,
       "file_size_bytes": 10183,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -105,7 +105,7 @@
       "id": "pytorch/linear_relu/fp32_static+sentis_uint8",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.214323900057934,
+      "convert_time_s": 2.621865599998273,
       "file_size_bytes": 10183,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -118,7 +118,7 @@
       "id": "pytorch/mlp/fp32_static",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3493665000423789,
+      "convert_time_s": 0.34323360002599657,
       "file_size_bytes": 125379,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -131,7 +131,7 @@
       "id": "pytorch/mlp/fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3795735000167042,
+      "convert_time_s": 0.34457239997573197,
       "file_size_bytes": 126226,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -144,7 +144,7 @@
       "id": "pytorch/mlp/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.459910299978219,
+      "convert_time_s": 0.3821155000478029,
       "file_size_bytes": 72794,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -157,7 +157,7 @@
       "id": "pytorch/mlp/bf16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.4056948000798002,
+      "convert_time_s": 0.37920040008611977,
       "file_size_bytes": 72858,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -170,7 +170,7 @@
       "id": "pytorch/mlp/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.7135756999487057,
+      "convert_time_s": 1.3062145999865606,
       "file_size_bytes": 112527,
       "ops": [
         "Gemm",
@@ -182,7 +182,7 @@
       "id": "pytorch/mlp/onnx_fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.1831457000225782,
+      "convert_time_s": 1.0153786999871954,
       "file_size_bytes": 112571,
       "ops": [
         "Gemm",
@@ -194,7 +194,7 @@
       "id": "pytorch/mlp/fp32_static+sentis_fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3493665000423789,
+      "convert_time_s": 0.34323360002599657,
       "file_size_bytes": 125379,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -207,7 +207,7 @@
       "id": "pytorch/mlp/fp32_static+sentis_uint8",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3493665000423789,
+      "convert_time_s": 0.34323360002599657,
       "file_size_bytes": 125379,
       "ops": [
         "torch.ops.aten.addmm.default",
@@ -220,7 +220,7 @@
       "id": "pytorch/cnn/fp32_static",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.6790375000564381,
+      "convert_time_s": 0.5748427000362426,
       "file_size_bytes": 161807,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -238,7 +238,7 @@
       "id": "pytorch/cnn/fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.843152099987492,
+      "convert_time_s": 0.6007695998996496,
       "file_size_bytes": 176303,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -257,7 +257,7 @@
       "id": "pytorch/cnn/fp32_dynamic_nosym",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.8392506999662146,
+      "convert_time_s": 0.7406931000296026,
       "file_size_bytes": 174703,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -274,7 +274,7 @@
       "id": "pytorch/cnn/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.3603920000605285,
+      "convert_time_s": 0.8559022000990808,
       "file_size_bytes": 105839,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -292,7 +292,7 @@
       "id": "pytorch/cnn/bf16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.6587505999486893,
+      "convert_time_s": 0.5495267999358475,
       "file_size_bytes": 105967,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -310,7 +310,7 @@
       "id": "pytorch/cnn/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.297013400006108,
+      "convert_time_s": 1.279789699940011,
       "file_size_bytes": 114033,
       "ops": [
         "Conv",
@@ -326,7 +326,7 @@
       "id": "pytorch/cnn/onnx_fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.5918588999193162,
+      "convert_time_s": 1.4254889000440016,
       "file_size_bytes": 114127,
       "ops": [
         "Conv",
@@ -342,7 +342,7 @@
       "id": "pytorch/cnn/fp32_static+sentis_fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.6790375000564381,
+      "convert_time_s": 0.5748427000362426,
       "file_size_bytes": 161807,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -360,7 +360,7 @@
       "id": "pytorch/cnn/fp32_static+sentis_uint8",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.6790375000564381,
+      "convert_time_s": 0.5748427000362426,
       "file_size_bytes": 161807,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -378,7 +378,7 @@
       "id": "pytorch/lstm/fp32_static",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.739808200043626,
+      "convert_time_s": 2.990201500011608,
       "file_size_bytes": 847871,
       "ops": [
         "torch.ops.aten.add.Tensor",
@@ -402,9 +402,10 @@
       "id": "pytorch/lstm/fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 8.482230299967341,
+      "convert_time_s": 7.175282699987292,
       "file_size_bytes": 998226,
       "ops": [
+        "_operator.mul",
         "torch.ops.aten.add.Tensor",
         "torch.ops.aten.addmm.default",
         "torch.ops.aten.bmm.default",
@@ -423,13 +424,45 @@
         "torch.ops.aten.unsqueeze.default",
         "torch.ops.aten.view.default"
       ],
-      "static_unsupported": []
+      "static_unsupported": [
+        "_operator.mul"
+      ]
     },
     {
       "id": "pytorch/lstm/fp32_dynamic_seq",
       "export_ok": false,
       "export_error": "UserError: Constraints violated (seq)! For more information, run with TORCH_LOGS=\"+dynamic\".",
-      "convert_time_s": 0.5343612000579014,
+      "convert_time_s": 0.48576300009153783,
+      "file_size_bytes": 0,
+      "ops": [],
+      "static_unsupported": []
+    },
+    {
+      "id": "pytorch/lstm/fp32_dynamic_nosym",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 6.692086399998516,
+      "file_size_bytes": 849624,
+      "ops": [
+        "torch.ops.aten.add.Tensor",
+        "torch.ops.aten.addmm.default",
+        "torch.ops.aten.cat.default",
+        "torch.ops.aten.mm.default",
+        "torch.ops.aten.mul.Tensor",
+        "torch.ops.aten.permute.default",
+        "torch.ops.aten.select.int",
+        "torch.ops.aten.sigmoid.default",
+        "torch.ops.aten.split_with_sizes.default",
+        "torch.ops.aten.tanh.default",
+        "torch.ops.aten.unsqueeze.default"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "pytorch/lstm/fp32_dynamic_seq_nosym",
+      "export_ok": false,
+      "export_error": "UserError: Constraints violated (seq)! For more information, run with TORCH_LOGS=\"+dynamic\".",
+      "convert_time_s": 1.374792999937199,
       "file_size_bytes": 0,
       "ops": [],
       "static_unsupported": []
@@ -438,7 +471,7 @@
       "id": "pytorch/lstm/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.055732400040142,
+      "convert_time_s": 3.0935381000163034,
       "file_size_bytes": 817082,
       "ops": [
         "torch.ops.aten.add.Tensor",
@@ -462,7 +495,7 @@
       "id": "pytorch/lstm/bf16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.6283590000821277,
+      "convert_time_s": 2.8676260999636725,
       "file_size_bytes": 817914,
       "ops": [
         "torch.ops.aten.add.Tensor",
@@ -486,7 +519,7 @@
       "id": "pytorch/lstm/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.952926199999638,
+      "convert_time_s": 1.3765744999982417,
       "file_size_bytes": 74324,
       "ops": [
         "Gather",
@@ -501,7 +534,7 @@
       "id": "pytorch/lstm/onnx_fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 5.046988700050861,
+      "convert_time_s": 5.557533800019883,
       "file_size_bytes": 94807,
       "ops": [
         "Concat",
@@ -521,7 +554,7 @@
       "id": "pytorch/lstm/onnx_fp32_dynamic_seq",
       "export_ok": false,
       "export_error": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: seq for the following indices",
-      "convert_time_s": 2.9036310999654233,
+      "convert_time_s": 1.871929100016132,
       "file_size_bytes": 0,
       "ops": [
         "Gather",
@@ -536,7 +569,7 @@
       "id": "pytorch/lstm/fp32_static+sentis_fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.739808200043626,
+      "convert_time_s": 2.990201500011608,
       "file_size_bytes": 847871,
       "ops": [
         "torch.ops.aten.add.Tensor",
@@ -560,7 +593,7 @@
       "id": "pytorch/lstm/fp32_static+sentis_uint8",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.739808200043626,
+      "convert_time_s": 2.990201500011608,
       "file_size_bytes": 847871,
       "ops": [
         "torch.ops.aten.add.Tensor",
@@ -584,7 +617,7 @@
       "id": "pytorch/transformer/fp32_static",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.241634999983944,
+      "convert_time_s": 1.48520900006406,
       "file_size_bytes": 559615,
       "ops": [
         "torch.ops.aten._softmax.default",
@@ -614,9 +647,10 @@
       "id": "pytorch/transformer/fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.3405455000465736,
+      "convert_time_s": 2.1705936000216752,
       "file_size_bytes": 607586,
       "ops": [
+        "_operator.mul",
         "torch.ops.aten._softmax.default",
         "torch.ops.aten.add.Tensor",
         "torch.ops.aten.addmm.default",
@@ -639,13 +673,15 @@
         "torch.ops.aten.view.default",
         "torch.ops.aten.where.self"
       ],
-      "static_unsupported": []
+      "static_unsupported": [
+        "_operator.mul"
+      ]
     },
     {
       "id": "pytorch/transformer/fp32_dynamic_seq",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.342873200075701,
+      "convert_time_s": 2.6049439000198618,
       "file_size_bytes": 589550,
       "ops": [
         "torch.ops.aten._softmax.default",
@@ -673,10 +709,54 @@
       "static_unsupported": []
     },
     {
+      "id": "pytorch/transformer/fp32_dynamic_nosym",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 2.1583052999339998,
+      "file_size_bytes": 674600,
+      "ops": [
+        "torch.ops.aten._softmax.default",
+        "torch.ops.aten.add.Tensor",
+        "torch.ops.aten.addmm.default",
+        "torch.ops.aten.bmm.default",
+        "torch.ops.aten.cat.default",
+        "torch.ops.aten.clone.default",
+        "torch.ops.aten.convolution.default",
+        "torch.ops.aten.gelu.default",
+        "torch.ops.aten.mean.dim",
+        "torch.ops.aten.mul.Tensor",
+        "torch.ops.aten.native_layer_norm.default",
+        "torch.ops.aten.permute.default"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "pytorch/transformer/fp32_dynamic_seq_nosym",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 2.774627499980852,
+      "file_size_bytes": 697252,
+      "ops": [
+        "torch.ops.aten._softmax.default",
+        "torch.ops.aten.add.Tensor",
+        "torch.ops.aten.addmm.default",
+        "torch.ops.aten.bmm.default",
+        "torch.ops.aten.cat.default",
+        "torch.ops.aten.clone.default",
+        "torch.ops.aten.convolution.default",
+        "torch.ops.aten.gelu.default",
+        "torch.ops.aten.mean.dim",
+        "torch.ops.aten.mul.Tensor",
+        "torch.ops.aten.native_layer_norm.default",
+        "torch.ops.aten.permute.default"
+      ],
+      "static_unsupported": []
+    },
+    {
       "id": "pytorch/transformer/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.2370606999611482,
+      "convert_time_s": 1.0545192999998108,
       "file_size_bytes": 436810,
       "ops": [
         "torch.ops.aten._softmax.default",
@@ -707,7 +787,7 @@
       "id": "pytorch/transformer/bf16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.1431113000726327,
+      "convert_time_s": 1.046174700022675,
       "file_size_bytes": 437002,
       "ops": [
         "torch.ops.aten._softmax.default",
@@ -738,7 +818,7 @@
       "id": "pytorch/transformer/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.7689396999776363,
+      "convert_time_s": 2.2244958999799564,
       "file_size_bytes": 407806,
       "ops": [
         "Add",
@@ -761,7 +841,7 @@
       "id": "pytorch/transformer/onnx_fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.143104000017047,
+      "convert_time_s": 3.949917700025253,
       "file_size_bytes": 438302,
       "ops": [
         "Add",
@@ -787,7 +867,7 @@
       "id": "pytorch/transformer/onnx_fp32_dynamic_seq",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.5606775000924245,
+      "convert_time_s": 2.638595800031908,
       "file_size_bytes": 438171,
       "ops": [
         "Add",
@@ -813,7 +893,7 @@
       "id": "pytorch/transformer/fp32_static+sentis_fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.241634999983944,
+      "convert_time_s": 1.48520900006406,
       "file_size_bytes": 559615,
       "ops": [
         "torch.ops.aten._softmax.default",
@@ -843,7 +923,7 @@
       "id": "pytorch/transformer/fp32_static+sentis_uint8",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.241634999983944,
+      "convert_time_s": 1.48520900006406,
       "file_size_bytes": 559615,
       "ops": [
         "torch.ops.aten._softmax.default",
@@ -873,7 +953,7 @@
       "id": "pytorch/resnet18/fp32_static",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.4495155999902636,
+      "convert_time_s": 1.8425579000031576,
       "file_size_bytes": 47659221,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -892,7 +972,7 @@
       "id": "pytorch/resnet18/fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.618364099995233,
+      "convert_time_s": 2.5487576000159606,
       "file_size_bytes": 48268056,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -912,7 +992,7 @@
       "id": "pytorch/resnet18/fp32_dynamic_nosym",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.0871054999297485,
+      "convert_time_s": 2.4162779999896884,
       "file_size_bytes": 48266986,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -930,7 +1010,7 @@
       "id": "pytorch/resnet18/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.7645466999383643,
+      "convert_time_s": 2.106669000000693,
       "file_size_bytes": 23958976,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -949,7 +1029,7 @@
       "id": "pytorch/resnet18/bf16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.0882538000587374,
+      "convert_time_s": 2.94187179999426,
       "file_size_bytes": 23959296,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -968,7 +1048,7 @@
       "id": "pytorch/resnet18/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.536398100084625,
+      "convert_time_s": 2.3232884000753984,
       "file_size_bytes": 46831571,
       "ops": [
         "Add",
@@ -985,7 +1065,7 @@
       "id": "pytorch/resnet18/onnx_fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.566481100046076,
+      "convert_time_s": 3.556539100012742,
       "file_size_bytes": 46831990,
       "ops": [
         "Add",
@@ -1002,7 +1082,7 @@
       "id": "pytorch/resnet18/fp32_static+sentis_fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.4495155999902636,
+      "convert_time_s": 1.8425579000031576,
       "file_size_bytes": 47659221,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -1021,7 +1101,7 @@
       "id": "pytorch/resnet18/fp32_static+sentis_uint8",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.4495155999902636,
+      "convert_time_s": 1.8425579000031576,
       "file_size_bytes": 47659221,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -1040,7 +1120,7 @@
       "id": "pytorch/mobilenet_v3_small/fp32_static",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.8240493999328464,
+      "convert_time_s": 4.093126100022346,
       "file_size_bytes": 11698607,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -1061,7 +1141,7 @@
       "id": "pytorch/mobilenet_v3_small/fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 6.8970597999868914,
+      "convert_time_s": 7.288702400051989,
       "file_size_bytes": 12323116,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -1083,7 +1163,7 @@
       "id": "pytorch/mobilenet_v3_small/fp32_dynamic_nosym",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 7.445883000036702,
+      "convert_time_s": 6.611596400034614,
       "file_size_bytes": 12322138,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -1103,7 +1183,7 @@
       "id": "pytorch/mobilenet_v3_small/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 5.532233499921858,
+      "convert_time_s": 4.273064699955285,
       "file_size_bytes": 6408580,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -1125,7 +1205,7 @@
       "id": "pytorch/mobilenet_v3_small/bf16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.775565700023435,
+      "convert_time_s": 4.519885499961674,
       "file_size_bytes": 6409220,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -1147,7 +1227,7 @@
       "id": "pytorch/mobilenet_v3_small/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.219406199990772,
+      "convert_time_s": 3.247111300006509,
       "file_size_bytes": 10461198,
       "ops": [
         "Add",
@@ -1166,7 +1246,7 @@
       "id": "pytorch/mobilenet_v3_small/onnx_fp32_dynamic",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 7.555889399955049,
+      "convert_time_s": 7.327772099990398,
       "file_size_bytes": 10462139,
       "ops": [
         "Add",
@@ -1185,7 +1265,7 @@
       "id": "pytorch/mobilenet_v3_small/fp32_static+sentis_fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.8240493999328464,
+      "convert_time_s": 4.093126100022346,
       "file_size_bytes": 11698607,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -1206,7 +1286,7 @@
       "id": "pytorch/mobilenet_v3_small/fp32_static+sentis_uint8",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 3.8240493999328464,
+      "convert_time_s": 4.093126100022346,
       "file_size_bytes": 11698607,
       "ops": [
         "torch.ops.aten._native_batch_norm_legit_no_training.default",
@@ -1227,7 +1307,7 @@
       "id": "pytorch/probe_layernorm_2d/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.36989730002824217,
+      "convert_time_s": 0.349509600084275,
       "file_size_bytes": 11695,
       "ops": [
         "torch.ops.aten.native_layer_norm.default"
@@ -1238,7 +1318,7 @@
       "id": "pytorch/probe_layernorm_2d/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.32382620009593666,
+      "convert_time_s": 1.2707785000093281,
       "file_size_bytes": 13436,
       "ops": [
         "torch.ops.aten.native_layer_norm.default",
@@ -1250,7 +1330,7 @@
       "id": "pytorch/probe_layernorm_no_affine/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3344609000487253,
+      "convert_time_s": 0.3216101999860257,
       "file_size_bytes": 8865,
       "ops": [
         "torch.ops.aten.native_layer_norm.default"
@@ -1261,7 +1341,7 @@
       "id": "pytorch/probe_layernorm_no_affine/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.24620880000293255,
+      "convert_time_s": 0.2454765000147745,
       "file_size_bytes": 11132,
       "ops": [
         "torch.ops.aten.native_layer_norm.default"
@@ -1272,7 +1352,7 @@
       "id": "pytorch/probe_groupnorm/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.341897299978882,
+      "convert_time_s": 0.3312504000496119,
       "file_size_bytes": 9711,
       "ops": [
         "torch.ops.aten.native_group_norm.default"
@@ -1283,7 +1363,7 @@
       "id": "pytorch/probe_groupnorm/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3663377999328077,
+      "convert_time_s": 0.3196393999969587,
       "file_size_bytes": 19964,
       "ops": [
         "torch.ops.aten.add.Tensor",
@@ -1301,7 +1381,7 @@
       "id": "pytorch/probe_maxpool_ceil/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.37962360004894435,
+      "convert_time_s": 0.2872518999502063,
       "file_size_bytes": 6945,
       "ops": [
         "torch.ops.aten.max_pool2d_with_indices.default"
@@ -1312,7 +1392,7 @@
       "id": "pytorch/probe_maxpool_ceil/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.28103950002696365,
+      "convert_time_s": 0.23770349996630102,
       "file_size_bytes": 7840,
       "ops": [
         "torch.ops.aten.constant_pad_nd.default",
@@ -1324,7 +1404,7 @@
       "id": "pytorch/probe_adaptive_pool_nonuniform/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3590946000767872,
+      "convert_time_s": 0.27293410000856966,
       "file_size_bytes": 6433,
       "ops": [
         "torch.ops.aten._adaptive_avg_pool2d.default"
@@ -1335,7 +1415,7 @@
       "id": "pytorch/probe_adaptive_pool_nonuniform/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.415790900005959,
+      "convert_time_s": 0.3870779999997467,
       "file_size_bytes": 44448,
       "ops": [
         "torch.ops.aten.cat.default",
@@ -1350,7 +1430,7 @@
       "id": "pytorch/probe_fft_rfft/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.2711741999955848,
+      "convert_time_s": 0.8529386000009254,
       "file_size_bytes": 7137,
       "ops": [
         "torch.ops.aten._fft_r2c.default",
@@ -1364,7 +1444,7 @@
       "id": "pytorch/probe_fft_rfft/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3642824999988079,
+      "convert_time_s": 0.32606330001726747,
       "file_size_bytes": 19580,
       "ops": [
         "torch.ops.aten.add.Tensor",
@@ -1379,7 +1459,7 @@
       "id": "pytorch/probe_embedding_bag/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.36462409992236644,
+      "convert_time_s": 0.3109423000132665,
       "file_size_bytes": 16424,
       "ops": [
         "torch.ops.aten._embedding_bag.default",
@@ -1394,7 +1474,7 @@
       "id": "pytorch/probe_embedding_bag/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.27140710002277046,
+      "convert_time_s": 0.24472859990783036,
       "file_size_bytes": 14190,
       "ops": [
         "torch.ops.aten.embedding.default",
@@ -1406,7 +1486,7 @@
       "id": "pytorch/probe_cdist/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 1.0513091000029817,
+      "convert_time_s": 0.22744349995628,
       "file_size_bytes": 7713,
       "ops": [
         "torch.ops.aten._cdist_forward.default"
@@ -1419,7 +1499,7 @@
       "id": "pytorch/probe_cdist/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3291810000082478,
+      "convert_time_s": 0.3025858000619337,
       "file_size_bytes": 21408,
       "ops": [
         "torch.ops.aten.add.Tensor",
@@ -1440,7 +1520,7 @@
       "id": "pytorch/probe_sdpa/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3790086000226438,
+      "convert_time_s": 0.3934029000811279,
       "file_size_bytes": 53921,
       "ops": [
         "torch.ops.aten._softmax.default",
@@ -1462,7 +1542,7 @@
       "id": "pytorch/probe_sdpa/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3128559999167919,
+      "convert_time_s": 0.31516870006453246,
       "file_size_bytes": 44000,
       "ops": [
         "torch.ops.aten._softmax.default",
@@ -1478,7 +1558,7 @@
       "id": "pytorch/probe_buffer_mutation/raw",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.2706902000354603,
+      "convert_time_s": 0.2653652000008151,
       "file_size_bytes": 7144,
       "ops": [
         "torch.ops.aten.add.Tensor"
@@ -1489,7 +1569,7 @@
       "id": "pytorch/probe_buffer_mutation/workaround",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.25282809999771416,
+      "convert_time_s": 0.9003425999544561,
       "file_size_bytes": 7278,
       "ops": [
         "torch.ops.aten.add.Tensor"

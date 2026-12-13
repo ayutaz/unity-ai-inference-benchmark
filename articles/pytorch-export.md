@@ -19,7 +19,7 @@ ONNX エクスポートを挟まずに Unity へ持ち込めます。
   インポート・CPU 推論でき、PyTorch（FP32 eager）との最大絶対誤差は 1e-8〜1e-5 でした。
 - **動的形状の `.pt2` は、そのままではほぼ失敗します。** 形状計算で生まれる `sym_size.int` と `_operator.mul` を Sentis が受け付けません。
   形状計算が出ない書き方にモデルを置き換える回避策で、CNN / ResNet18 / MobileNetV3 / LSTM / Transformer の動的 batch と、
-  Transformer の動的系列長が動くようになりました（数値は PyTorch と一致）。
+  Transformer の動的系列長が動くようになりました（数値は PyTorch と一致。速度はモデルによって速くも遅くもなる）。
 - **速度は ONNX と同じか遅いです。** Core ATen への分解がそのまま Sentis のレイヤーになるため、LSTM は時間方向に展開され
   （765 レイヤー）、同じ重みの ONNX（10 レイヤー）より約 7 倍遅くなりました。インポートも ONNX より遅く、ResNet18 で約 6 倍かかりました。
 - **FP16 / BF16 の `.pt2` はインポート時に float32 に戻されます。** サイズも速度も FP32 と同じで、誤差だけが増えます。
@@ -273,14 +273,18 @@ LSTM は、各時刻のゲート計算を 2 次元の `nn.Linear`（`addmm`）�
 
 ### 回避策の結果
 
-| model / 動的にした次元 | Sentis のレイヤー数（元 → 回避策） | CPU p50（静的 → 回避策） | PyTorch との最大絶対誤差 |
-|---|---|---|---|
-| transformer / batch | 123 → 111 | 3.1 → 3.0 ms | batch=1: 5.2e-8、batch=4: 1.5e-7 |
-| transformer / 系列長 | 123 → 111 | 3.1 → 3.1 ms | 系列長 16: 5.2e-8、32: 5.2e-8 |
-| lstm / batch | 765 → 670 | 14.4 → 11.3 ms | batch=1: 1.5e-8、batch=4: 1.9e-8 |
+| model / 動的にした次元 | Sentis のレイヤー数（元 → 回避策） | CPU p50 Editor（静的 → 回避策） | CPU p50 Player（静的 → 回避策） | PyTorch との最大絶対誤差 |
+|---|---|---|---|---|
+| transformer / batch | 123 → 111 | 3.1 → 3.0 ms | 1.37 → 1.67 ms | batch=1: 5.2e-8、batch=4: 1.5e-7 |
+| transformer / 系列長 | 123 → 111 | 3.1 → 3.1 ms | 1.37 → 1.72 ms | 系列長 16: 5.2e-8、32: 5.2e-8 |
+| lstm / batch | 765 → 670 | 14.4 → 11.3 ms | 5.2 → 3.5 ms | batch=1: 1.5e-8、batch=4: 1.9e-8 |
 
-どれも PyTorch の元のモデルと一致し、遅くもなりませんでした（Unity Editor、CPU バックエンド）。LSTM はレイヤー数が減った分だけ
-速くなっていますが、それでも ONNX（`LSTM` レイヤー、2.0 ms）には及びません。また、LSTM は変換後のサイズが 0.77MB から 1.21MB に増えました。
+どれも PyTorch の元のモデルと一致しました（誤差は Editor と Player で同じ）。速度への影響はモデルで分かれます。
+
+- **LSTM:** レイヤー数が減った分、Editor でも Player でも静的形状より速くなりました。それでも ONNX（`LSTM` レイヤー、Player で 0.72 ms）には及びません。
+  一方、変換後のサイズは 0.77MB から 1.21MB に増えました。
+- **Transformer:** Editor ではほぼ同じでしたが、Player では 2 割ほど遅くなりました。head ごとに分けた射影と `bmm` が、まとめて計算する元の形より
+  小さな演算の数を増やしているためと考えられます。動的形状が必要なときだけ使うのがよさそうです。
 
 ## 結果2: 数値誤差
 
