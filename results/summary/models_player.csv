@@ -1,0 +1,135 @@
+id,track,model,variant,format,precision,category,runner,export_ok,import_ok,import_p50_ms,import_error,import_warnings,load_ok,load_p50_ms,load_error,source_bytes,sentis_bytes,layer_count,constant_bytes,top_ops
+litert/cnn/dynamic_range,litert,cnn,dynamic_range,tflite,dynamic_range,model,player,True,,,,0,True,0.3923,,33000,100084,9,96904,Conv:3 MaxPool:2 Transpose:2 MatMul:1 ReduceMean:1
+litert/cnn/fp16,litert,cnn,fp16,tflite,fp16,model,player,True,,,,0,True,0.4203,,54188,100060,9,96904,Conv:3 MaxPool:2 Transpose:2 MatMul:1 ReduceMean:1
+litert/cnn/fp32,litert,cnn,fp32,tflite,fp32,model,player,True,,,,0,True,0.268,,100892,100076,9,96904,Conv:3 MaxPool:2 Transpose:2 MatMul:1 ReduceMean:1
+litert/cnn/fp32+sentis_fp16,litert,cnn,fp32+sentis_fp16,tflite,sentis_fp16,model,player,True,,,,0,True,0.2694,,100892,52612,16,48456,Cast:7 Conv:3 MaxPool:2 Transpose:2 MatMul:1 ReduceMean:1
+litert/cnn/fp32+sentis_uint8,litert,cnn,fp32+sentis_uint8,tflite,sentis_uint8,model,player,True,,,,0,True,0.3306,,100892,28620,16,24232,DequantizeUint8:7 Conv:3 MaxPool:2 Transpose:2 MatMul:1 ReduceMean:1
+litert/cnn/int8_float_io,litert,cnn,int8_float_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),32104,0,0,0,
+litert/cnn/int8_int8_io,litert,cnn,int8_int8_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),31784,0,0,0,
+litert/cnn/onnx_fp32,litert,cnn,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,0.316,,99190,100076,9,96904,Conv:3 MaxPool:2 GlobalAveragePool:1 MatMul:1 Squeeze:1 Transpose:1
+litert/efficientnet_lite0/dynamic_range,litert,efficientnet_lite0,dynamic_range,tflite,dynamic_range,model,player,True,,,,0,False,,not imported (not in registry),5016528,0,0,0,
+litert/efficientnet_lite0/fp16,litert,efficientnet_lite0,fp16,tflite,fp16,model,player,True,,,,0,True,16.2389,,9344872,18548116,95,18520008,Conv:49 Relu6:33 Add:9 Transpose:2 MatMul:1 ReduceMean:1
+litert/efficientnet_lite0/fp32,litert,efficientnet_lite0,fp32,tflite,fp32,model,player,True,,,,0,True,12.3478,,18572760,18548132,95,18520008,Conv:49 Relu6:33 Add:9 Transpose:2 MatMul:1 ReduceMean:1
+litert/efficientnet_lite0/fp32+sentis_fp16,litert,efficientnet_lite0,fp32+sentis_fp16,tflite,sentis_fp16,model,player,True,,,,0,True,14.0791,,18572760,9301812,194,9260008,Cast:99 Conv:49 Relu6:33 Add:9 Transpose:2 MatMul:1 ReduceMean:1
+litert/efficientnet_lite0/fp32+sentis_uint8,litert,efficientnet_lite0,fp32+sentis_uint8,tflite,sentis_uint8,model,player,True,,,,0,True,7.1058,,18572760,4674988,194,4630008,DequantizeUint8:99 Conv:49 Relu6:33 Add:9 Transpose:2 MatMul:1 ReduceMean:1
+litert/efficientnet_lite0/int8_float_io,litert,efficientnet_lite0,int8_float_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),5242152,0,0,0,
+litert/efficientnet_lite0/int8_int8_io,litert,efficientnet_lite0,int8_int8_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),5241712,0,0,0,
+litert/efficientnet_lite0/onnx_fp32,litert,efficientnet_lite0,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,10.1262,,18592017,18591740,127,18555856,Conv:49 Clip:33 Add:25 Mul:16 GlobalAveragePool:1 MatMul:1 Squeeze:1 Transpose:1
+litert/linear_relu/dynamic_range,litert,linear_relu,dynamic_range,tflite,dynamic_range,model,player,True,,,,0,True,0.0501,,1452,1220,2,512,MatMul:1 Relu:1
+litert/linear_relu/fp16,litert,linear_relu,fp16,tflite,fp16,model,player,True,,,,0,True,0.0455,,1464,1220,2,512,MatMul:1 Relu:1
+litert/linear_relu/fp32,litert,linear_relu,fp32,tflite,fp32,model,player,True,,,,0,True,0.0438,,1452,1220,2,512,MatMul:1 Relu:1
+litert/linear_relu/fp32+sentis_fp16,litert,linear_relu,fp32+sentis_fp16,tflite,sentis_fp16,model,player,True,,,,0,True,0.0338,,1452,1132,3,256,Cast:1 MatMul:1 Relu:1
+litert/linear_relu/fp32+sentis_uint8,litert,linear_relu,fp32+sentis_uint8,tflite,sentis_uint8,model,player,True,,,,0,True,0.04,,1452,1044,3,128,DequantizeUint8:1 MatMul:1 Relu:1
+litert/linear_relu/int8_float_io,litert,linear_relu,int8_float_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),1592,0,0,0,
+litert/linear_relu/int8_int8_io,litert,linear_relu,int8_int8_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),1272,0,0,0,
+litert/linear_relu/onnx_fp32,litert,linear_relu,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,0.0287,,905,1236,2,512,MatMul:1 Relu:1
+litert/mlp/dynamic_range,litert,mlp,dynamic_range,tflite,dynamic_range,model,player,True,,,,0,False,,not imported (not in registry),30568,0,0,0,
+litert/mlp/fp16,litert,mlp,fp16,tflite,fp16,model,player,True,,,,0,True,0.1063,,53608,104580,5,103424,MatMul:3 Relu:2
+litert/mlp/fp32,litert,mlp,fp32,tflite,fp32,model,player,True,,,,0,True,0.0929,,104828,104580,5,103424,MatMul:3 Relu:2
+litert/mlp/fp32+sentis_fp16,litert,mlp,fp32+sentis_fp16,tflite,sentis_fp16,model,player,True,,,,0,True,0.1107,,104828,53316,8,51712,Cast:3 MatMul:3 Relu:2
+litert/mlp/fp32+sentis_uint8,litert,mlp,fp32+sentis_uint8,tflite,sentis_uint8,model,player,True,,,,0,True,0.1238,,104828,27564,8,25856,DequantizeUint8:3 MatMul:3 Relu:2
+litert/mlp/int8_float_io,litert,mlp,int8_float_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),31000,0,0,0,
+litert/mlp/int8_int8_io,litert,mlp,int8_int8_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),30672,0,0,0,
+litert/mlp/onnx_fp32,litert,mlp,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,0.0852,,104165,104596,5,103424,MatMul:3 Relu:2
+litert/mobilenet_v2/dynamic_range,litert,mobilenet_v2,dynamic_range,tflite,dynamic_range,model,player,True,,,,0,False,,not imported (not in registry),3822808,0,0,0,
+litert/mobilenet_v2/fp16,litert,mobilenet_v2,fp16,tflite,fp16,model,player,True,,,,0,True,8.4067,,7067876,13981316,102,13951272,Conv:52 Relu6:35 Add:10 Transpose:2 Dense:1 ReduceMean:1 Softmax:1
+litert/mobilenet_v2/fp32,litert,mobilenet_v2,fp32,tflite,fp32,model,player,True,,,,0,True,14.5312,,14008720,13981332,102,13951272,Conv:52 Relu6:35 Add:10 Transpose:2 Dense:1 ReduceMean:1 Softmax:1
+litert/mobilenet_v2/fp32+sentis_fp16,litert,mobilenet_v2,fp32+sentis_fp16,tflite,sentis_fp16,model,player,True,,,,0,True,9.4509,,14008720,7020340,208,6975640,Cast:106 Conv:52 Relu6:35 Add:10 Transpose:2 Dense:1 ReduceMean:1 Softmax:1
+litert/mobilenet_v2/fp32+sentis_uint8,litert,mobilenet_v2,fp32+sentis_uint8,tflite,sentis_uint8,model,player,True,,,,0,True,12.4996,,14008720,3535924,208,3487824,DequantizeUint8:106 Conv:52 Relu6:35 Add:10 Transpose:2 Dense:1 ReduceMean:1 Softmax:1
+litert/mobilenet_v2/int8_float_io,litert,mobilenet_v2,int8_float_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),4029152,0,0,0,
+litert/mobilenet_v2/int8_int8_io,litert,mobilenet_v2,int8_int8_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),4028728,0,0,0,
+litert/mobilenet_v2/onnx_fp32,litert,mobilenet_v2,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,13.5802,,14022475,14017916,140,13979856,Conv:52 Clip:35 Add:27 Mul:17 Pad:4 Dense:1 GlobalAveragePool:1 Softmax:1
+litert/mobilenet_v3_small/dynamic_range,litert,mobilenet_v3_small,dynamic_range,tflite,dynamic_range,model,player,True,,,,0,True,10.3543,,2769696,10182548,120,10147288,Conv:54 HardSwish:19 ReduceMean:10 Mul:9 Relu6:9 ScalarMad:9 Add:6 Transpose:2
+litert/mobilenet_v3_small/fp16,litert,mobilenet_v3_small,fp16,tflite,fp16,model,player,True,,,,0,True,7.745,,5168400,10182364,120,10147288,Conv:54 HardSwish:19 ReduceMean:10 Mul:9 Relu6:9 ScalarMad:9 Add:6 Transpose:2
+litert/mobilenet_v3_small/fp32,litert,mobilenet_v3_small,fp32,tflite,fp32,model,player,True,,,,0,True,11.6188,,10209576,10182364,120,10147288,Conv:54 HardSwish:19 ReduceMean:10 Mul:9 Relu6:9 ScalarMad:9 Add:6 Transpose:2
+litert/mobilenet_v3_small/fp32+sentis_fp16,litert,mobilenet_v3_small,fp32+sentis_fp16,tflite,sentis_fp16,model,player,True,,,,0,True,9.5408,,10209576,5123692,228,5073688,Cast:108 Conv:54 HardSwish:19 ReduceMean:10 Mul:9 Relu6:9 ScalarMad:9 Add:6
+litert/mobilenet_v3_small/fp32+sentis_uint8,litert,mobilenet_v3_small,fp32+sentis_uint8,tflite,sentis_uint8,model,player,True,,,,0,True,7.7919,,10209576,2590340,228,2536888,DequantizeUint8:108 Conv:54 HardSwish:19 ReduceMean:10 Mul:9 Relu6:9 ScalarMad:9 Add:6
+litert/mobilenet_v3_small/int8_float_io,litert,mobilenet_v3_small,int8_float_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),2896112,0,0,0,
+litert/mobilenet_v3_small/int8_int8_io,litert,mobilenet_v3_small,int8_int8_io,tflite,int8,model,player,True,,,,0,False,,not imported (not in registry),2895672,0,0,0,
+litert/mobilenet_v3_small/onnx_fp32,litert,mobilenet_v3_small,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,10.3174,,10220623,10209156,205,10157104,Conv:54 ScalarMad:47 Mul:39 Clip:28 Add:17 GlobalAveragePool:10 Pad:4 Relu:3
+litert/signature_model/classify,litert,signature_model,classify,tflite,fp32,signature,player,True,,,,0,True,0.0456,,2536,1684,3,672,Dense:1 MatMul:1 Softmax:1
+litert/signature_model/default,litert,signature_model,default,tflite,fp32,signature,player,True,,,,0,True,0.0684,,2536,1684,3,672,Dense:1 MatMul:1 Softmax:1
+litert/signature_model/embed,litert,signature_model,embed,tflite,fp32,signature,player,True,,,,0,True,0.0294,,2536,964,0,512,
+pytorch/cnn/bf16,pytorch,cnn,bf16,pt2,bf16,model,player,True,,,,0,True,0.2865,,105967,100148,9,96952,Conv:3 MaxPool:2 Add:1 MatMul:1 ReduceMean:1 Reshape:1
+pytorch/cnn/fp16,pytorch,cnn,fp16,pt2,fp16,model,player,True,,,,0,True,0.4351,,105839,100148,9,96952,Conv:3 MaxPool:2 Add:1 MatMul:1 ReduceMean:1 Reshape:1
+pytorch/cnn/fp32_dynamic,pytorch,cnn,fp32_dynamic,pt2,fp32,model,player,True,,,,0,False,,not imported (not in registry),176303,0,0,0,
+pytorch/cnn/fp32_dynamic_nosym,pytorch,cnn,fp32_dynamic_nosym,pt2,fp32,model,player,True,,,,0,True,0.2493,,174703,100476,8,96944,Conv:3 MaxPool:2 Add:1 MatMul:1 ReduceMean:1
+pytorch/cnn/fp32_static,pytorch,cnn,fp32_static,pt2,fp32,model,player,True,,,,0,True,0.3739,,161807,100148,9,96952,Conv:3 MaxPool:2 Add:1 MatMul:1 ReduceMean:1 Reshape:1
+pytorch/cnn/fp32_static+sentis_fp16,pytorch,cnn,fp32_static+sentis_fp16,pt2,sentis_fp16,model,player,True,,,,0,True,0.3568,,161807,52700,16,48504,Cast:7 Conv:3 MaxPool:2 Add:1 MatMul:1 ReduceMean:1 Reshape:1
+pytorch/cnn/fp32_static+sentis_uint8,pytorch,cnn,fp32_static+sentis_uint8,pt2,sentis_uint8,model,player,True,,,,0,True,0.1923,,161807,28708,16,24280,DequantizeUint8:7 Conv:3 MaxPool:2 Add:1 MatMul:1 ReduceMean:1 Reshape:1
+pytorch/cnn/onnx_fp32,pytorch,cnn,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,0.2574,,114033,100140,8,96952,Conv:3 MaxPool:2 Dense:1 ReduceMean:1 Reshape:1
+pytorch/cnn/onnx_fp32_dynamic,pytorch,cnn,onnx_fp32_dynamic,onnx,fp32,model,player,True,,,,0,True,0.2088,,114127,100764,8,96952,Conv:3 MaxPool:2 Dense:1 ReduceMean:1 Reshape:1
+pytorch/linear_relu/bf16,pytorch,linear_relu,bf16,pt2,bf16,model,player,True,,,,0,True,0.0448,,9658,1444,3,544,Add:1 MatMul:1 Relu:1
+pytorch/linear_relu/fp16,pytorch,linear_relu,fp16,pt2,fp16,model,player,True,,,,0,True,0.0494,,9658,1444,3,544,Add:1 MatMul:1 Relu:1
+pytorch/linear_relu/fp32_dynamic,pytorch,linear_relu,fp32_dynamic,pt2,fp32,model,player,True,,,,0,True,0.0454,,10514,1596,3,544,Add:1 MatMul:1 Relu:1
+pytorch/linear_relu/fp32_static,pytorch,linear_relu,fp32_static,pt2,fp32,model,player,True,,,,0,True,0.0439,,10183,1444,3,544,Add:1 MatMul:1 Relu:1
+pytorch/linear_relu/fp32_static+sentis_fp16,pytorch,linear_relu,fp32_static+sentis_fp16,pt2,sentis_fp16,model,player,True,,,,0,True,0.0531,,10183,1356,4,288,Add:1 Cast:1 MatMul:1 Relu:1
+pytorch/linear_relu/fp32_static+sentis_uint8,pytorch,linear_relu,fp32_static+sentis_uint8,pt2,sentis_uint8,model,player,True,,,,0,True,0.0355,,10183,1260,4,160,Add:1 DequantizeUint8:1 MatMul:1 Relu:1
+pytorch/linear_relu/onnx_fp32,pytorch,linear_relu,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,0.033,,3086,1196,1,544,Dense:1
+pytorch/linear_relu/onnx_fp32_dynamic,pytorch,linear_relu,onnx_fp32_dynamic,onnx,fp32,model,player,True,,,,0,True,0.0365,,3116,1300,1,544,Dense:1
+pytorch/lstm/bf16,pytorch,lstm,bf16,pt2,bf16,model,player,True,,,,0,True,7.5682,,817914,802420,765,671704,Add:121 Mul:120 Sigmoid:120 Reshape:80 Tanh:80 ScalarMad:78 MatMul:41 Slice:40
+pytorch/lstm/fp16,pytorch,lstm,fp16,pt2,fp16,model,player,True,,,,0,True,13.9719,,817082,802420,765,671704,Add:121 Mul:120 Sigmoid:120 Reshape:80 Tanh:80 ScalarMad:78 MatMul:41 Slice:40
+pytorch/lstm/fp32_dynamic,pytorch,lstm,fp32_dynamic,pt2,fp32,model,player,True,,,,0,False,,not imported (not in registry),998226,0,0,0,
+pytorch/lstm/fp32_dynamic_seq,pytorch,lstm,fp32_dynamic_seq,pt2,fp32,model,player,False,,,,0,False,,export failed,0,0,0,0,
+pytorch/lstm/fp32_static,pytorch,lstm,fp32_static,pt2,fp32,model,player,True,,,,0,True,8.8351,,847871,802420,765,671704,Add:121 Mul:120 Sigmoid:120 Reshape:80 Tanh:80 ScalarMad:78 MatMul:41 Slice:40
+pytorch/lstm/fp32_static+sentis_fp16,pytorch,lstm,fp32_static+sentis_fp16,pt2,sentis_fp16,model,player,True,,,,0,True,11.7731,,847871,484188,806,347864,Add:121 Mul:120 Sigmoid:120 Reshape:80 Tanh:80 ScalarMad:78 Cast:41 MatMul:41
+pytorch/lstm/fp32_static+sentis_uint8,pytorch,lstm,fp32_static+sentis_uint8,pt2,sentis_uint8,model,player,True,,,,0,True,13.1608,,847871,323588,806,185944,Add:121 Mul:120 Sigmoid:120 Reshape:80 Tanh:80 ScalarMad:78 DequantizeUint8:41 MatMul:41
+pytorch/lstm/onnx_fp32,pytorch,lstm,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,0.2152,,74324,63460,10,60080,Transpose:4 LSTM:2 Reshape:2 Dense:1 Select:1
+pytorch/lstm/onnx_fp32_dynamic,pytorch,lstm,onnx_fp32_dynamic,onnx,fp32,model,player,True,,,,0,True,0.4928,,94807,65416,15,59972,Transpose:4 LSTM:2 Reshape:2 Slice:2 Concat:1 Dense:1 Expand:1 Select:1
+pytorch/lstm/onnx_fp32_dynamic_seq,pytorch,lstm,onnx_fp32_dynamic_seq,onnx,fp32,model,player,False,,,,0,False,,export failed,0,0,0,0,
+pytorch/mlp/bf16,pytorch,mlp,bf16,pt2,bf16,model,player,True,,,,0,True,0.1217,,72858,106140,8,104488,Add:3 MatMul:3 Relu:2
+pytorch/mlp/fp16,pytorch,mlp,fp16,pt2,fp16,model,player,True,,,,0,True,0.1782,,72794,106140,8,104488,Add:3 MatMul:3 Relu:2
+pytorch/mlp/fp32_dynamic,pytorch,mlp,fp32_dynamic,pt2,fp32,model,player,True,,,,0,True,0.1435,,126226,106476,8,104488,Add:3 MatMul:3 Relu:2
+pytorch/mlp/fp32_static,pytorch,mlp,fp32_static,pt2,fp32,model,player,True,,,,0,True,0.1199,,125379,106140,8,104488,Add:3 MatMul:3 Relu:2
+pytorch/mlp/fp32_static+sentis_fp16,pytorch,mlp,fp32_static+sentis_fp16,pt2,sentis_fp16,model,player,True,,,,0,True,0.1866,,125379,54892,11,52776,Add:3 Cast:3 MatMul:3 Relu:2
+pytorch/mlp/fp32_static+sentis_uint8,pytorch,mlp,fp32_static+sentis_uint8,pt2,sentis_uint8,model,player,True,,,,0,True,0.1158,,125379,29132,11,26920,Add:3 DequantizeUint8:3 MatMul:3 Relu:2
+pytorch/mlp/onnx_fp32,pytorch,mlp,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,0.1401,,112527,105620,3,104488,Dense:3
+pytorch/mlp/onnx_fp32_dynamic,pytorch,mlp,onnx_fp32_dynamic,onnx,fp32,model,player,True,,,,0,True,0.1352,,112571,105788,3,104488,Dense:3
+pytorch/mobilenet_v3_small/bf16,pytorch,mobilenet_v3_small,bf16,pt2,bf16,model,player,True,,,,0,True,12.4209,,6409220,10198548,201,10147512,Clip:56 Conv:52 ScalarMad:44 Mul:28 ReduceMean:10 Add:8 MatMul:2 Reshape:1
+pytorch/mobilenet_v3_small/fp16,pytorch,mobilenet_v3_small,fp16,pt2,fp16,model,player,True,,,,0,True,9.7317,,6408580,10198548,201,10147512,Clip:56 Conv:52 ScalarMad:44 Mul:28 ReduceMean:10 Add:8 MatMul:2 Reshape:1
+pytorch/mobilenet_v3_small/fp32_dynamic,pytorch,mobilenet_v3_small,fp32_dynamic,pt2,fp32,model,player,True,,,,0,False,,not imported (not in registry),12323116,0,0,0,
+pytorch/mobilenet_v3_small/fp32_dynamic_nosym,pytorch,mobilenet_v3_small,fp32_dynamic_nosym,pt2,fp32,model,player,True,,,,0,True,9.3756,,12322138,10213196,200,10147504,Clip:56 Conv:52 ScalarMad:44 Mul:28 ReduceMean:10 Add:8 MatMul:2
+pytorch/mobilenet_v3_small/fp32_static,pytorch,mobilenet_v3_small,fp32_static,pt2,fp32,model,player,True,,,,0,True,7.6995,,11698607,10198548,201,10147512,Clip:56 Conv:52 ScalarMad:44 Mul:28 ReduceMean:10 Add:8 MatMul:2 Reshape:1
+pytorch/mobilenet_v3_small/fp32_static+sentis_fp16,pytorch,mobilenet_v3_small,fp32_static+sentis_fp16,pt2,sentis_fp16,model,player,True,,,,0,True,8.5348,,11698607,5143860,307,5077960,Cast:106 Clip:56 Conv:52 ScalarMad:44 Mul:28 ReduceMean:10 Add:8 MatMul:2
+pytorch/mobilenet_v3_small/fp32_static+sentis_uint8,pytorch,mobilenet_v3_small,fp32_static+sentis_uint8,pt2,sentis_uint8,model,player,True,,,,0,True,15.1737,,11698607,2612436,307,2543184,DequantizeUint8:106 Clip:56 Conv:52 ScalarMad:44 Mul:28 ReduceMean:10 Add:8 MatMul:2
+pytorch/mobilenet_v3_small/onnx_fp32,pytorch,mobilenet_v3_small,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,5.4331,,10461198,10180436,108,10147216,Conv:52 HardSwish:19 ReduceMean:10 HardSigmoid:9 Mul:9 Add:6 Dense:2 Reshape:1
+pytorch/mobilenet_v3_small/onnx_fp32_dynamic,pytorch,mobilenet_v3_small,onnx_fp32_dynamic,onnx,fp32,model,player,True,,,,0,True,8.5277,,10462139,10188588,108,10147216,Conv:52 HardSwish:19 ReduceMean:10 HardSigmoid:9 Mul:9 Add:6 Dense:2 Reshape:1
+pytorch/probe_adaptive_pool_nonuniform/raw,pytorch,probe_adaptive_pool_nonuniform,raw,pt2,fp32,probe,player,True,,,,0,False,,not imported (not in registry),6433,0,0,0,
+pytorch/probe_adaptive_pool_nonuniform/workaround,pytorch,probe_adaptive_pool_nonuniform,workaround,pt2,fp32,probe,player,True,,,,0,True,0.5851,,44448,8976,35,316,Slice:12 ReduceMean:9 Unsqueeze:9 Concat:4 Reshape:1
+pytorch/probe_buffer_mutation/raw,pytorch,probe_buffer_mutation,raw,pt2,fp32,probe,player,True,,,,0,True,0.0328,,7144,608,1,0,ScalarMad:1
+pytorch/probe_buffer_mutation/workaround,pytorch,probe_buffer_mutation,workaround,pt2,fp32,probe,player,True,,,,0,True,0.0364,,7278,608,1,0,ScalarMad:1
+pytorch/probe_cdist/raw,pytorch,probe_cdist,raw,pt2,fp32,probe,player,True,,,,0,False,,not imported (not in registry),7713,0,0,0,
+pytorch/probe_cdist/workaround,pytorch,probe_cdist,workaround,pt2,fp32,probe,player,True,,,,0,True,0.1736,,21408,3100,14,16,ScalarMad:3 Mul:2 ReduceSum:2 Add:1 Clip:1 MatMul:1 Sqrt:1 Sub:1
+pytorch/probe_embedding_bag/raw,pytorch,probe_embedding_bag,raw,pt2,fp32,probe,player,True,,,,0,False,,not imported (not in registry),16424,0,0,0,
+pytorch/probe_embedding_bag/workaround,pytorch,probe_embedding_bag,workaround,pt2,fp32,probe,player,True,,,,0,True,0.0514,,14190,7272,2,6404,Gather:1 ReduceMean:1
+pytorch/probe_fft_rfft/raw,pytorch,probe_fft_rfft,raw,pt2,fp32,probe,player,True,,,,0,False,,not imported (not in registry),7137,0,0,0,
+pytorch/probe_fft_rfft/workaround,pytorch,probe_fft_rfft,workaround,pt2,fp32,probe,player,True,,,,0,True,0.1695,,19580,6572,10,4384,Reshape:3 MatMul:2 Mul:2 Add:1 ScalarMad:1 Sqrt:1
+pytorch/probe_groupnorm/raw,pytorch,probe_groupnorm,raw,pt2,fp32,probe,player,True,,,,0,True,0.0977,,9711,1616,5,108,Reshape:2 Add:1 InstanceNormalization:1 Mul:1
+pytorch/probe_groupnorm/workaround,pytorch,probe_groupnorm,workaround,pt2,fp32,probe,player,True,,,,0,True,0.3043,,19964,2888,12,100,ReduceMean:2 Reshape:2 ScalarMad:2 Add:1 Div:1 Mul:1 Sqrt:1 Square:1
+pytorch/probe_layernorm_2d/raw,pytorch,probe_layernorm_2d,raw,pt2,fp32,probe,player,True,,,,0,False,,not imported (not in registry),11695,0,0,0,
+pytorch/probe_layernorm_2d/workaround,pytorch,probe_layernorm_2d,workaround,pt2,fp32,probe,player,True,,,,0,True,0.1028,,13436,2168,3,1052,Reshape:2 LayerNormalization:1
+pytorch/probe_layernorm_no_affine/raw,pytorch,probe_layernorm_no_affine,raw,pt2,fp32,probe,player,True,,,,0,False,,not imported (not in registry),8865,0,0,0,
+pytorch/probe_layernorm_no_affine/workaround,pytorch,probe_layernorm_no_affine,workaround,pt2,fp32,probe,player,True,,,,0,True,0.0234,,11132,1180,1,512,LayerNormalization:1
+pytorch/probe_maxpool_ceil/raw,pytorch,probe_maxpool_ceil,raw,pt2,fp32,probe,player,True,,,,0,False,,not imported (not in registry),6945,0,0,0,
+pytorch/probe_maxpool_ceil/workaround,pytorch,probe_maxpool_ceil,workaround,pt2,fp32,probe,player,True,,,,0,True,0.0523,,7840,1040,2,28,MaxPool:1 Pad:1
+pytorch/probe_sdpa/raw,pytorch,probe_sdpa,raw,pt2,fp32,probe,player,True,,,,0,True,0.4582,,53921,8284,18,4192,Reshape:6 MatMul:2 NotEqual:2 ScalarMad:2 Max:1 Not:1 ReduceMax:1 Softmax:1
+pytorch/probe_sdpa/workaround,pytorch,probe_sdpa,workaround,pt2,fp32,probe,player,True,,,,0,True,0.2375,,44000,2732,11,80,Reshape:6 MatMul:2 ScalarMad:1 Softmax:1 Transpose:1
+pytorch/resnet18/bf16,pytorch,resnet18,bf16,pt2,bf16,model,player,True,,,,0,True,24.8521,,23959296,46752516,46,46738864,Conv:20 Add:9 Relu:8 ScalarMad:5 MatMul:1 MaxPool:1 ReduceMean:1 Reshape:1
+pytorch/resnet18/fp16,pytorch,resnet18,fp16,pt2,fp16,model,player,True,,,,0,True,24.6558,,23958976,46752516,46,46738864,Conv:20 Add:9 Relu:8 ScalarMad:5 MatMul:1 MaxPool:1 ReduceMean:1 Reshape:1
+pytorch/resnet18/fp32_dynamic,pytorch,resnet18,fp32_dynamic,pt2,fp32,model,player,True,,,,0,False,,not imported (not in registry),48268056,0,0,0,
+pytorch/resnet18/fp32_dynamic_nosym,pytorch,resnet18,fp32_dynamic_nosym,pt2,fp32,model,player,True,,,,0,True,20.9439,,48266986,46755652,45,46738856,Conv:20 Add:9 Relu:8 ScalarMad:5 MatMul:1 MaxPool:1 ReduceMean:1
+pytorch/resnet18/fp32_static,pytorch,resnet18,fp32_static,pt2,fp32,model,player,True,,,,0,True,18.9208,,47659221,46752516,46,46738864,Conv:20 Add:9 Relu:8 ScalarMad:5 MatMul:1 MaxPool:1 ReduceMean:1 Reshape:1
+pytorch/resnet18/fp32_static+sentis_fp16,pytorch,resnet18,fp32_static+sentis_fp16,pt2,sentis_fp16,model,player,True,,,,0,True,17.9367,,47659221,23390820,87,23371440,Cast:41 Conv:20 Add:9 Relu:8 ScalarMad:5 MatMul:1 MaxPool:1 ReduceMean:1
+pytorch/resnet18/fp32_static+sentis_uint8,pytorch,resnet18,fp32_static+sentis_uint8,pt2,sentis_uint8,model,player,True,,,,0,True,77.9228,,47659221,11708428,87,11687728,DequantizeUint8:41 Conv:20 Add:9 Relu:8 ScalarMad:5 MatMul:1 MaxPool:1 ReduceMean:1
+pytorch/resnet18/onnx_fp32,pytorch,resnet18,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,31.0221,,46831571,46751756,40,46738864,Conv:20 Add:8 Relu:8 Dense:1 MaxPool:1 ReduceMean:1 Reshape:1
+pytorch/resnet18/onnx_fp32_dynamic,pytorch,resnet18,onnx_fp32_dynamic,onnx,fp32,model,player,True,,,,0,True,25.2444,,46831990,46754812,40,46738864,Conv:20 Add:8 Relu:8 Dense:1 MaxPool:1 ReduceMean:1 Reshape:1
+pytorch/transformer/bf16,pytorch,transformer,bf16,pt2,bf16,model,player,True,,,,0,True,2.1844,,437002,302448,123,279188,Reshape:42 Transpose:16 Add:13 MatMul:13 ScalarMad:8 Select:6 LayerNormalization:4 NotEqual:4
+pytorch/transformer/fp16,pytorch,transformer,fp16,pt2,fp16,model,player,True,,,,0,True,1.5414,,436810,302448,123,279188,Reshape:42 Transpose:16 Add:13 MatMul:13 ScalarMad:8 Select:6 LayerNormalization:4 NotEqual:4
+pytorch/transformer/fp32_dynamic,pytorch,transformer,fp32_dynamic,pt2,fp32,model,player,True,,,,0,False,,not imported (not in registry),607586,0,0,0,
+pytorch/transformer/fp32_dynamic_seq,pytorch,transformer,fp32_dynamic_seq,pt2,fp32,model,player,True,,,,0,False,,not imported (not in registry),589550,0,0,0,
+pytorch/transformer/fp32_static,pytorch,transformer,fp32_static,pt2,fp32,model,player,True,,,,0,True,1.5113,,559615,302448,123,279188,Reshape:42 Transpose:16 Add:13 MatMul:13 ScalarMad:8 Select:6 LayerNormalization:4 NotEqual:4
+pytorch/transformer/fp32_static+sentis_fp16,pytorch,transformer,fp32_static+sentis_fp16,pt2,sentis_fp16,model,player,True,,,,0,True,1.5519,,559615,171408,132,146836,Reshape:42 Transpose:16 Add:13 MatMul:13 Cast:9 ScalarMad:8 Select:6 LayerNormalization:4
+pytorch/transformer/fp32_static+sentis_uint8,pytorch,transformer,fp32_static+sentis_uint8,pt2,sentis_uint8,model,player,True,,,,0,True,1.3723,,559615,105528,132,80660,Reshape:42 Transpose:16 Add:13 MatMul:13 DequantizeUint8:9 ScalarMad:8 Select:6 LayerNormalization:4
+pytorch/transformer/onnx_fp32,pytorch,transformer,onnx_fp32,onnx,fp32,model,player,True,,,,0,True,0.7659,,407806,280764,72,267080,Reshape:18 Transpose:14 Dense:7 Select:6 Add:4 LayerNormalization:4 MatMul:4 ScalarMad:4
+pytorch/transformer/onnx_fp32_dynamic,pytorch,transformer,onnx_fp32_dynamic,onnx,fp32,model,player,True,,,,0,True,1.148,,438302,286060,78,267136,Reshape:22 Transpose:16 Dense:7 Select:6 Add:4 LayerNormalization:4 MatMul:4 ScalarMad:4
+pytorch/transformer/onnx_fp32_dynamic_seq,pytorch,transformer,onnx_fp32_dynamic_seq,onnx,fp32,model,player,True,,,,0,True,1.0903,,438171,286804,78,267136,Reshape:22 Transpose:16 Dense:7 Select:6 Add:4 LayerNormalization:4 MatMul:4 ScalarMad:4

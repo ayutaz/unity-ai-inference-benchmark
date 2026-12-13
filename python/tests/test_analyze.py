@@ -113,3 +113,42 @@ def test_status_matrix_marks_import_and_cpu_failures():
     assert lines[0] == "| model | v1 | v2 |"
     assert lines[2] == "| a | ✅ | ❌ import |"
     assert lines[3] == "| b | ⚠️ CPU failed | - |"
+
+
+def test_gc_columns_blanked_when_recorder_reports_nothing():
+    # DownloadToArray always allocates the output array, so all-zero GC with download means
+    # the recorder was unavailable (e.g. release player), not zero allocations.
+    rows = [
+        {"status": "ok", "gc_bytes_per_schedule": 0, "gc_bytes_per_inference_with_download": 0},
+        {"status": "failed", "gc_bytes_per_schedule": None, "gc_bytes_per_inference_with_download": None},
+        {"status": "ok", "gc_bytes_per_schedule": 0, "gc_bytes_per_inference_with_download": 0},
+    ]
+    assert analyze.blank_unmeasured_gc(rows) is True
+    assert all(r["gc_bytes_per_schedule"] is None and r["gc_bytes_per_inference_with_download"] is None for r in rows)
+
+
+def test_gc_columns_kept_when_any_allocation_seen():
+    rows = [
+        {"status": "ok", "gc_bytes_per_schedule": 0, "gc_bytes_per_inference_with_download": 4032},
+        {"status": "ok", "gc_bytes_per_schedule": 0, "gc_bytes_per_inference_with_download": 0},
+    ]
+    assert analyze.blank_unmeasured_gc(rows) is False
+    assert rows[0]["gc_bytes_per_inference_with_download"] == 4032
+
+
+def test_status_matrix_player_without_import_step():
+    # The player never imports: import_ok is None for every entry, the model is either loaded or not in the build.
+    base = {"track": "t", "model": "m", "category": "model", "import_ok": None, "export_ok": True}
+    models = [
+        dict(base, id="t/m/a", variant="a", load_ok=True),
+        dict(base, id="t/m/b", variant="b", load_ok=False),
+        dict(base, id="t/m/c", variant="c", load_ok=False, export_ok=False),
+        dict(base, id="t/m/d", variant="d", load_ok=True),
+    ]
+    runs = [
+        {"id": "t/m/a", "backend": "CPU", "input": "b1", "status": "ok"},
+        {"id": "t/m/d", "backend": "CPU", "input": "b1", "status": "failed"},
+    ]
+    table = analyze.status_matrix(models, runs, "t")
+    row = [line for line in table.splitlines() if line.startswith("| m ")][0]
+    assert row == "| m | ✅ | not in build | ❌ export | ⚠️ CPU failed |"

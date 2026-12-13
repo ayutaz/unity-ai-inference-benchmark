@@ -160,7 +160,7 @@ def write_csv(rows: list[dict], path: Path) -> None:
 
 
 def status_matrix(models: list[dict], runs: list[dict], track: str, category: str = "model") -> str:
-    """model x variant: ✅ imported and CPU inference ok / ⚠️ imported but CPU failed / ❌ import failed / - not generated."""
+    """model x variant: ✅ CPU inference ok / ⚠️ loaded but CPU failed / ❌ import or export failed / not in build (player) / - not generated."""
     ms = [m for m in models if m["track"] == track and m.get("category", "model") == category]
     variants = list(dict.fromkeys(m["variant"] for m in ms))
     cpu = {r["id"]: r["status"] for r in runs if r["backend"] == "CPU" and r["input"] == "b1"}
@@ -173,8 +173,10 @@ def status_matrix(models: list[dict], runs: list[dict], track: str, category: st
                 row[v] = "-"
             elif m["import_ok"] is False:
                 row[v] = "❌ import"
-            elif m["import_ok"] is None:
+            elif m.get("export_ok") is False:
                 row[v] = "❌ export"
+            elif m["import_ok"] is None and not m.get("load_ok"):
+                row[v] = "not in build"  # player: only models imported by the Editor are built in
             elif cpu.get(m["id"]) == "ok":
                 row[v] = "✅"
             else:
@@ -387,6 +389,24 @@ def newest(pattern: str) -> Path | None:
     return files[-1] if files else None
 
 
+GC_COLUMNS = ("gc_bytes_per_schedule", "gc_bytes_per_inference_with_download")
+
+
+def blank_unmeasured_gc(rows: list[dict]) -> bool:
+    """Blank GC columns when the recorder evidently reported nothing.
+
+    DownloadToArray always allocates the output array, so if every successful run reports 0 bytes
+    *including* the download, the "GC Allocated In Frame" recorder was unavailable (release player).
+    Returns True when the columns were blanked."""
+    ok = [r for r in rows if r.get("status") == "ok"]
+    if not ok or any((r.get("gc_bytes_per_inference_with_download") or 0) > 0 for r in ok):
+        return False
+    for r in rows:
+        for c in GC_COLUMNS:
+            r[c] = None
+    return True
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--editor", type=Path)
@@ -407,6 +427,8 @@ def main(argv=None) -> None:
             continue
         rep = load_report(p)
         mrows, rrows = model_rows(rep), run_rows(rep)
+        if blank_unmeasured_gc(rrows):
+            print(f"[analyze] {label}: GC recorder reported 0 bytes even with DownloadToArray -> GC not measured")
         write_csv(mrows, a.out / "summary" / f"models_{label}.csv")
         write_csv(rrows, a.out / "summary" / f"runs_{label}.csv")
         figs = figures(rrows, mrows, native, a.out / "figures", label)

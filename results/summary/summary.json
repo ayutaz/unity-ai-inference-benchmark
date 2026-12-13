@@ -47,5 +47,52 @@
       "figures\\import_litert_editor.png",
       "figures\\error_litert_editor.png"
     ]
+  },
+  "player": {
+    "source": "results\\raw\\unity_player_20261213_132104.json",
+    "environment": {
+      "timestampUtc": "2026-12-13T04:21:24.8366136Z",
+      "runner": "player",
+      "unityVersion": "6000.7.0f1",
+      "sentisVersion": "2.6.1",
+      "platform": "WindowsPlayer",
+      "scriptingBackend": "IL2CPP",
+      "isDevelopmentBuild": false,
+      "graphicsDeviceType": "Direct3D11",
+      "graphicsDeviceName": "Microsoft Basic Render Driver",
+      "graphicsMemoryMB": 32724,
+      "processorType": "AMD Ryzen 9 5900X 12-Core Processor ",
+      "processorCount": 24,
+      "systemMemoryMB": 65448,
+      "operatingSystem": "Windows 11  (10.0.22631)",
+      "supportsComputeShaders": true,
+      "supportsGpuRecorder": true,
+      "hardwareGpu": false
+    },
+    "success": {
+      "import": {
+        "ok": 0,
+        "total": 0
+      },
+      "inference": {
+        "CPU": {
+          "ok": 102,
+          "total": 104
+        },
+        "GPUCompute": {
+          "ok": 0,
+          "total": 0,
+          "skipped": 104
+        }
+      }
+    },
+    "figures": [
+      "figures\\latency_pytorch_CPU_player.png",
+      "figures\\size_pytorch_player.png",
+      "figures\\error_pytorch_player.png",
+      "figures\\latency_litert_CPU_player.png",
+      "figures\\size_litert_player.png",
+      "figures\\error_litert_player.png"
+    ]
   }
 }

@@ -19,59 +19,59 @@
 
 ### details
 
-| id | import | import_ms | load_ms | layers | sentis_MB | cpu | cpu_p50_ms | cpu_e2e_p50_ms | gpu | gpu_p50_ms | maxabs_vs_keras | top1 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| litert/cnn/dynamic_range | ✅ | 78.26 | 1.122 | 9 | 0.0954 | failed | - | - | skipped | - | - | - |
-| litert/cnn/fp16 | ✅ | 71.18 | 0.7612 | 9 | 0.0954 | ok | 0.4454 | 0.4418 | skipped | - | 1.68e-04 | 1 |
-| litert/cnn/fp32 | ✅ | 72.73 | 3.213 | 9 | 0.0954 | ok | 0.459 | 0.441 | skipped | - | 1.49e-07 | 1 |
-| litert/cnn/fp32+sentis_fp16 | ✅ | 66.52 | 0.8184 | 16 | 0.0502 | ok | 0.5137 | 0.566 | skipped | - | 1.66e-04 | 1 |
-| litert/cnn/fp32+sentis_uint8 | ✅ | 95.84 | 1.181 | 16 | 0.0273 | ok | 0.5116 | 0.5568 | skipped | - | 0.0056 | 1 |
-| litert/cnn/int8_float_io | ❌ | 52.26 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/cnn/int8_int8_io | ❌ | 61.63 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/cnn/onnx_fp32 | ✅ | 55.14 | 0.8283 | 9 | 0.0954 | ok | 0.4216 | 0.4321 | skipped | - | 1.19e-07 | 1 |
-| litert/efficientnet_lite0/dynamic_range | ❌ | 176.3 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/efficientnet_lite0/fp16 | ✅ | 1039 | 27.05 | 95 | 17.69 | ok | 24.56 | 27.2 | skipped | - | 0.0136 | 1 |
-| litert/efficientnet_lite0/fp32 | ✅ | 1004 | 39.14 | 95 | 17.69 | ok | 29.19 | 29.2 | skipped | - | 9.80e-06 | 1 |
-| litert/efficientnet_lite0/fp32+sentis_fp16 | ✅ | 1161 | 49.73 | 194 | 8.871 | ok | 38.2 | 37.73 | skipped | - | 0.0136 | 1 |
-| litert/efficientnet_lite0/fp32+sentis_uint8 | ✅ | 1041 | 49.12 | 194 | 4.458 | ok | 34.82 | 36.9 | skipped | - | 0.2351 | 1 |
-| litert/efficientnet_lite0/int8_float_io | ❌ | 150.9 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/efficientnet_lite0/int8_int8_io | ❌ | 266.7 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/efficientnet_lite0/onnx_fp32 | ✅ | 875.3 | 29.88 | 127 | 17.73 | ok | 31.12 | 32.43 | skipped | - | 8.12e-06 | 1 |
-| litert/linear_relu/dynamic_range | ✅ | 65.56 | 0.1896 | 2 | 0.0012 | ok | 0.0616 | 0.077 | skipped | - | 0 | - |
-| litert/linear_relu/fp16 | ✅ | 78.16 | 0.1994 | 2 | 0.0012 | ok | 0.0746 | 0.0877 | skipped | - | 3.27e-04 | - |
-| litert/linear_relu/fp32 | ✅ | 69.53 | 0.1925 | 2 | 0.0012 | ok | 0.0627 | 0.0665 | skipped | - | 0 | - |
-| litert/linear_relu/fp32+sentis_fp16 | ✅ | 70.44 | 0.1126 | 3 | 0.0011 | ok | 0.0942 | 0.0985 | skipped | - | 3.27e-04 | - |
-| litert/linear_relu/fp32+sentis_uint8 | ✅ | 64.15 | 0.0977 | 3 | 9.96e-04 | ok | 0.0874 | 0.0976 | skipped | - | 0.0088 | - |
-| litert/linear_relu/int8_float_io | ❌ | 72.64 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/linear_relu/int8_int8_io | ❌ | 57.3 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/linear_relu/onnx_fp32 | ✅ | 53.06 | 0.1058 | 2 | 0.0012 | ok | 0.0419 | 0.0528 | skipped | - | 0 | - |
-| litert/mlp/dynamic_range | ❌ | 65 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/mlp/fp16 | ✅ | 67.94 | 0.4169 | 5 | 0.0997 | ok | 0.1584 | 0.1613 | skipped | - | 4.48e-04 | 1 |
-| litert/mlp/fp32 | ✅ | 68.68 | 0.2931 | 5 | 0.0997 | ok | 0.1668 | 0.1921 | skipped | - | 0 | 1 |
-| litert/mlp/fp32+sentis_fp16 | ✅ | 67 | 0.2554 | 8 | 0.0508 | ok | 0.2625 | 0.2734 | skipped | - | 4.48e-04 | 1 |
-| litert/mlp/fp32+sentis_uint8 | ✅ | 85.25 | 0.8568 | 8 | 0.0263 | ok | 0.2782 | 0.2518 | skipped | - | 0.0067 | 1 |
-| litert/mlp/int8_float_io | ❌ | 68.42 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/mlp/int8_int8_io | ❌ | 76.55 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/mlp/onnx_fp32 | ✅ | 69.5 | 0.2945 | 5 | 0.0998 | ok | 0.159 | 0.1707 | skipped | - | 0 | 1 |
-| litert/mobilenet_v2/dynamic_range | ❌ | 255.8 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/mobilenet_v2/fp16 | ✅ | 990.7 | 32.55 | 102 | 13.33 | ok | 25.99 | 27.19 | skipped | - | 9.03e-04 | 1 |
-| litert/mobilenet_v2/fp32 | ✅ | 617.1 | 30.52 | 102 | 13.33 | ok | 24.39 | 25.88 | skipped | - | 5.74e-07 | 1 |
-| litert/mobilenet_v2/fp32+sentis_fp16 | ✅ | 799.8 | 44.71 | 208 | 6.695 | ok | 33.81 | 34.03 | skipped | - | 0.0011 | 1 |
-| litert/mobilenet_v2/fp32+sentis_uint8 | ✅ | 1037 | 41.52 | 208 | 3.372 | ok | 34.49 | 35.29 | skipped | - | 0.1741 | 1 |
-| litert/mobilenet_v2/int8_float_io | ❌ | 192.6 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/mobilenet_v2/int8_int8_io | ❌ | 329.2 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/mobilenet_v2/onnx_fp32 | ✅ | 1036 | 53.03 | 140 | 13.37 | ok | 28.28 | 29.8 | skipped | - | 1.16e-06 | 1 |
-| litert/mobilenet_v3_small/dynamic_range | ✅ | 665.5 | 32.01 | 120 | 9.711 | failed | - | - | skipped | - | - | - |
-| litert/mobilenet_v3_small/fp16 | ✅ | 787.3 | 34.12 | 120 | 9.711 | ok | 7.867 | 9.02 | skipped | - | 0.0025 | 0 |
-| litert/mobilenet_v3_small/fp32 | ✅ | 816.3 | 42.97 | 120 | 9.711 | ok | 8.702 | 9.441 | skipped | - | 5.07e-07 | 1 |
-| litert/mobilenet_v3_small/fp32+sentis_fp16 | ✅ | 495.2 | 19.77 | 228 | 4.886 | ok | 13.91 | 13.64 | skipped | - | 0.0019 | 0 |
-| litert/mobilenet_v3_small/fp32+sentis_uint8 | ✅ | 720.8 | 32.09 | 228 | 2.47 | ok | 12.23 | 12.67 | skipped | - | 0.1306 | 0 |
-| litert/mobilenet_v3_small/int8_float_io | ❌ | 144.5 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/mobilenet_v3_small/int8_int8_io | ❌ | 206.5 | - | 0 | - | - | - | - | - | - | - | - |
-| litert/mobilenet_v3_small/onnx_fp32 | ✅ | 564.6 | 32.87 | 205 | 9.736 | ok | 15.52 | 17.47 | skipped | - | 6.18e-07 | 1 |
-| litert/signature_model/classify | ✅ | 81.79 | 0.2761 | 3 | 0.0016 | ok | 0.123 | 0.1583 | skipped | - | - | - |
-| litert/signature_model/default | ✅ | 81.74 | 0.2894 | 3 | 0.0016 | ok | 0.1224 | 0.1377 | skipped | - | - | - |
-| litert/signature_model/embed | ✅ | 75.99 | 0.1271 | 0 | 9.19e-04 | ok | 0.0057 | 0.0079 | skipped | - | - | - |
+| id | import | import_ms | load_ms | layers | sentis_MB | cpu | cpu_p50_ms | cpu_e2e_p50_ms | gpu | gpu_p50_ms | maxabs_vs_keras | top1 | maxabs_vs_litert |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| litert/cnn/dynamic_range | ✅ | 78.26 | 1.122 | 9 | 0.0954 | failed | - | - | skipped | - | - | - | - |
+| litert/cnn/fp16 | ✅ | 71.18 | 0.7612 | 9 | 0.0954 | ok | 0.4454 | 0.4418 | skipped | - | 1.68e-04 | 1 | 1.79e-07 |
+| litert/cnn/fp32 | ✅ | 72.73 | 3.213 | 9 | 0.0954 | ok | 0.459 | 0.441 | skipped | - | 1.49e-07 | 1 | 1.19e-07 |
+| litert/cnn/fp32+sentis_fp16 | ✅ | 66.52 | 0.8184 | 16 | 0.0502 | ok | 0.5137 | 0.566 | skipped | - | 1.66e-04 | 1 | 1.66e-04 |
+| litert/cnn/fp32+sentis_uint8 | ✅ | 95.84 | 1.181 | 16 | 0.0273 | ok | 0.5116 | 0.5568 | skipped | - | 0.0056 | 1 | 0.0056 |
+| litert/cnn/int8_float_io | ❌ | 52.26 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/cnn/int8_int8_io | ❌ | 61.63 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/cnn/onnx_fp32 | ✅ | 55.14 | 0.8283 | 9 | 0.0954 | ok | 0.4216 | 0.4321 | skipped | - | 1.19e-07 | 1 | - |
+| litert/efficientnet_lite0/dynamic_range | ❌ | 176.3 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/efficientnet_lite0/fp16 | ✅ | 1039 | 27.05 | 95 | 17.69 | ok | 24.56 | 27.2 | skipped | - | 0.0136 | 1 | 9.78e-06 |
+| litert/efficientnet_lite0/fp32 | ✅ | 1004 | 39.14 | 95 | 17.69 | ok | 29.19 | 29.2 | skipped | - | 9.80e-06 | 1 | 9.18e-06 |
+| litert/efficientnet_lite0/fp32+sentis_fp16 | ✅ | 1161 | 49.73 | 194 | 8.871 | ok | 38.2 | 37.73 | skipped | - | 0.0136 | 1 | 0.0136 |
+| litert/efficientnet_lite0/fp32+sentis_uint8 | ✅ | 1041 | 49.12 | 194 | 4.458 | ok | 34.82 | 36.9 | skipped | - | 0.2351 | 1 | 0.2351 |
+| litert/efficientnet_lite0/int8_float_io | ❌ | 150.9 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/efficientnet_lite0/int8_int8_io | ❌ | 266.7 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/efficientnet_lite0/onnx_fp32 | ✅ | 875.3 | 29.88 | 127 | 17.73 | ok | 31.12 | 32.43 | skipped | - | 8.12e-06 | 1 | - |
+| litert/linear_relu/dynamic_range | ✅ | 65.56 | 0.1896 | 2 | 0.0012 | ok | 0.0616 | 0.077 | skipped | - | 0 | - | 0 |
+| litert/linear_relu/fp16 | ✅ | 78.16 | 0.1994 | 2 | 0.0012 | ok | 0.0746 | 0.0877 | skipped | - | 3.27e-04 | - | 0 |
+| litert/linear_relu/fp32 | ✅ | 69.53 | 0.1925 | 2 | 0.0012 | ok | 0.0627 | 0.0665 | skipped | - | 0 | - | 0 |
+| litert/linear_relu/fp32+sentis_fp16 | ✅ | 70.44 | 0.1126 | 3 | 0.0011 | ok | 0.0942 | 0.0985 | skipped | - | 3.27e-04 | - | 3.27e-04 |
+| litert/linear_relu/fp32+sentis_uint8 | ✅ | 64.15 | 0.0977 | 3 | 9.96e-04 | ok | 0.0874 | 0.0976 | skipped | - | 0.0088 | - | 0.0088 |
+| litert/linear_relu/int8_float_io | ❌ | 72.64 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/linear_relu/int8_int8_io | ❌ | 57.3 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/linear_relu/onnx_fp32 | ✅ | 53.06 | 0.1058 | 2 | 0.0012 | ok | 0.0419 | 0.0528 | skipped | - | 0 | - | - |
+| litert/mlp/dynamic_range | ❌ | 65 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/mlp/fp16 | ✅ | 67.94 | 0.4169 | 5 | 0.0997 | ok | 0.1584 | 0.1613 | skipped | - | 4.48e-04 | 1 | 0 |
+| litert/mlp/fp32 | ✅ | 68.68 | 0.2931 | 5 | 0.0997 | ok | 0.1668 | 0.1921 | skipped | - | 0 | 1 | 0 |
+| litert/mlp/fp32+sentis_fp16 | ✅ | 67 | 0.2554 | 8 | 0.0508 | ok | 0.2625 | 0.2734 | skipped | - | 4.48e-04 | 1 | 4.48e-04 |
+| litert/mlp/fp32+sentis_uint8 | ✅ | 85.25 | 0.8568 | 8 | 0.0263 | ok | 0.2782 | 0.2518 | skipped | - | 0.0067 | 1 | 0.0067 |
+| litert/mlp/int8_float_io | ❌ | 68.42 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/mlp/int8_int8_io | ❌ | 76.55 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/mlp/onnx_fp32 | ✅ | 69.5 | 0.2945 | 5 | 0.0998 | ok | 0.159 | 0.1707 | skipped | - | 0 | 1 | - |
+| litert/mobilenet_v2/dynamic_range | ❌ | 255.8 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/mobilenet_v2/fp16 | ✅ | 990.7 | 32.55 | 102 | 13.33 | ok | 25.99 | 27.19 | skipped | - | 9.03e-04 | 1 | 1.55e-06 |
+| litert/mobilenet_v2/fp32 | ✅ | 617.1 | 30.52 | 102 | 13.33 | ok | 24.39 | 25.88 | skipped | - | 5.74e-07 | 1 | 6.03e-07 |
+| litert/mobilenet_v2/fp32+sentis_fp16 | ✅ | 799.8 | 44.71 | 208 | 6.695 | ok | 33.81 | 34.03 | skipped | - | 0.0011 | 1 | 0.0011 |
+| litert/mobilenet_v2/fp32+sentis_uint8 | ✅ | 1037 | 41.52 | 208 | 3.372 | ok | 34.49 | 35.29 | skipped | - | 0.1741 | 1 | 0.1741 |
+| litert/mobilenet_v2/int8_float_io | ❌ | 192.6 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/mobilenet_v2/int8_int8_io | ❌ | 329.2 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/mobilenet_v2/onnx_fp32 | ✅ | 1036 | 53.03 | 140 | 13.37 | ok | 28.28 | 29.8 | skipped | - | 1.16e-06 | 1 | - |
+| litert/mobilenet_v3_small/dynamic_range | ✅ | 665.5 | 32.01 | 120 | 9.711 | failed | - | - | skipped | - | - | - | - |
+| litert/mobilenet_v3_small/fp16 | ✅ | 787.3 | 34.12 | 120 | 9.711 | ok | 7.867 | 9.02 | skipped | - | 0.0025 | 0 | 2.76e-07 |
+| litert/mobilenet_v3_small/fp32 | ✅ | 816.3 | 42.97 | 120 | 9.711 | ok | 8.702 | 9.441 | skipped | - | 5.07e-07 | 1 | 3.35e-07 |
+| litert/mobilenet_v3_small/fp32+sentis_fp16 | ✅ | 495.2 | 19.77 | 228 | 4.886 | ok | 13.91 | 13.64 | skipped | - | 0.0019 | 0 | 0.0019 |
+| litert/mobilenet_v3_small/fp32+sentis_uint8 | ✅ | 720.8 | 32.09 | 228 | 2.47 | ok | 12.23 | 12.67 | skipped | - | 0.1306 | 0 | 0.1306 |
+| litert/mobilenet_v3_small/int8_float_io | ❌ | 144.5 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/mobilenet_v3_small/int8_int8_io | ❌ | 206.5 | - | 0 | - | - | - | - | - | - | - | - | - |
+| litert/mobilenet_v3_small/onnx_fp32 | ✅ | 564.6 | 32.87 | 205 | 9.736 | ok | 15.52 | 17.47 | skipped | - | 6.18e-07 | 1 | - |
+| litert/signature_model/classify | ✅ | 81.79 | 0.2761 | 3 | 0.0016 | ok | 0.123 | 0.1583 | skipped | - | - | - | 2.98e-08 |
+| litert/signature_model/default | ✅ | 81.74 | 0.2894 | 3 | 0.0016 | ok | 0.1224 | 0.1377 | skipped | - | - | - | 2.98e-08 |
+| litert/signature_model/embed | ✅ | 75.99 | 0.1271 | 0 | 9.19e-04 | ok | 0.0057 | 0.0079 | skipped | - | - | - | - |
 
 ### graph structure (Sentis layers after import)
 
