@@ -94,13 +94,13 @@ results/  raw(JSON) → 集計(CSV/MD) → グラフ(PNG)
   - [x] 5.2 Unity: npy 読込・統計・計測コア・結果出力（EditMode テスト先行）
   - [x] 5.3 Unity: インポート計測・グラフダンプ・VRAM/RAM/GC 計測
   - [x] 5.4 Unity: Player ビルド・Player 実行入口
-- [x] 6. PyTorch: モデル生成（66 エントリ、export 成功 64）
-- [x] 7. LiteRT: モデル生成（39 エントリ、FP32/FP16/DRQ/INT8×2、シグネチャ）
+- [x] 6. PyTorch: モデル生成（83 エントリ、export 成功 81。Sentis 量子化バリアントを含む）
+- [x] 7. LiteRT: モデル生成（51 エントリ、FP32/FP16/DRQ/INT8×2、シグネチャ、Sentis 量子化バリアント）
 - [x] 7.1 ネイティブ基準（LiteRT Interpreter / ONNX Runtime / torch.export）`common.native_bench`
-- [ ] 8. Unity Editor ベンチマーク（CPU。GPU は下記の理由で未計測）
+- [x] 8. Unity Editor ベンチマーク（134 エントリ。インポート 104/132、CPU 推論 102/104。GPU は下記の理由で未計測）
 - [ ] 9. Standalone Player ベンチマーク
-- [ ] 10. 結果分析・グラフ生成（`common.analyze`）
-- [ ] 11. 技術記事 2 本
+- [x] 10. 結果分析・グラフ生成（`common.analyze`）
+- [x] 11. 技術記事 2 本（`articles/`。Player / ネイティブ結果は追記予定）
 - [x] 12. GitHub Actions（lint/test、torch-compat、models artifact、dependabot）
 - [ ] 13. README・再現手順
 
