@@ -19,6 +19,24 @@ REFERENCES = ["pytorch", "onnxruntime", "keras", "litert", "pytorch_fp16", "pyto
 # reference palette (dataviz skill), categorical slots in fixed order; validated light-mode, relief = value labels + tables
 SERIES_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
+# colour follows the entity across every figure (never its rank in one chart)
+SERIES_ORDER = ["fp32", "onnx", "fp16", "sentis_fp16", "sentis_uint8", "native", "bf16", "dynamic"]
+
+
+def series_color(name: str, fallback: int = 0) -> str:
+    n = name.lower()
+    for key in ("native", "sentis_uint8", "sentis_fp16", "onnx", "bf16", "fp16", "dynamic", "fp32"):
+        if key in n:
+            return SERIES_COLORS[SERIES_ORDER.index(key)]
+    return SERIES_COLORS[fallback % len(SERIES_COLORS)]
+
+
+def _series_rank(name: str) -> int:
+    n = name.lower()
+    for key in ("native", "sentis_uint8", "sentis_fp16", "onnx", "bf16", "fp16", "dynamic", "fp32"):
+        if key in n:
+            return SERIES_ORDER.index(key)
+    return len(SERIES_ORDER)
 
 
 def load_report(path: str | Path) -> dict:
@@ -211,7 +229,6 @@ def grouped_barh(categories: list[str], series: dict[str, list[float | None]], t
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.patches import FancyBboxPatch
 
     n_s = max(1, len(series))
     band = 0.8
@@ -223,15 +240,18 @@ def grouped_barh(categories: list[str], series: dict[str, list[float | None]], t
     vmax = max(vals) if vals else 1
     vmin = min(vals) if vals else 1
     for si, (name, vs) in enumerate(series.items()):
-        color = SERIES_COLORS[si % len(SERIES_COLORS)]
+        color = series_color(name, si)
+        left = vmin / 5 if log else 0
         for ci, v in enumerate(vs):
-            y = ci + (si - (n_s - 1) / 2) * (h + 0.02)
-            if v is None or v <= 0:
-                ax.text(vmin if log else 0, y, "  n/a", va="center", ha="left", fontsize=7, color=TEXT2)
+            y = ci + (si - (n_s - 1) / 2) * (h + 0.04)  # 0.04 band units of surface between adjacent bars
+            if v is None or v < 0:
+                ax.text(left, y, "  n/a", va="center", ha="left", fontsize=7, color=TEXT2)
                 continue
-            left = vmin / 3 if log else 0
-            ax.add_patch(FancyBboxPatch((left, y - h / 2), v - left, h, boxstyle="round,pad=0,rounding_size=0.04",
-                                        mutation_aspect=0.3, linewidth=0, facecolor=color, label=name if ci == 0 else None))  # fmt: skip
+            if v == 0:
+                ax.plot([left], [y], marker="o", markersize=4, color=color, markeredgecolor="white", markeredgewidth=1)
+                ax.text(left, y, "   0 (exact match)", va="center", ha="left", fontsize=7, color=TEXT)
+                continue
+            ax.barh(y, v - left, left=left, height=h, color=color, linewidth=0)
             ax.text(v * (1.06 if log else 1) + (0 if log else vmax * 0.01), y, value_fmt.format(v), va="center",
                     ha="left", fontsize=7, color=TEXT)  # fmt: skip
     ax.set_yticks(range(len(categories)))
@@ -239,7 +259,7 @@ def grouped_barh(categories: list[str], series: dict[str, list[float | None]], t
     ax.invert_yaxis()
     if log:
         ax.set_xscale("log")
-        ax.set_xlim(vmin / 3, vmax * 4)
+        ax.set_xlim(vmin / 5, vmax * 4)
     else:
         ax.set_xlim(0, vmax * 1.2)
     ax.set_ylim(len(categories) - 0.5, -0.5)
@@ -250,9 +270,13 @@ def grouped_barh(categories: list[str], series: dict[str, list[float | None]], t
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(GRID)
-    ax.set_title(title, fontsize=10, color=TEXT, loc="left")
+    ax.set_title(title, fontsize=10, color=TEXT, loc="left", pad=22 if n_s > 1 else 6)
     if n_s > 1:
-        ax.legend(loc="lower right", fontsize=7, frameon=False)
+        from matplotlib.patches import Patch
+
+        handles = [Patch(color=series_color(nm, i), label=nm) for i, nm in enumerate(series)]
+        ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=min(n_s, 4), fontsize=7, frameon=False,
+                  handlelength=1.2, borderaxespad=0.2)  # fmt: skip
     if caveat:
         fig.text(0.01, 0.01, caveat, fontsize=6.5, color=TEXT2)
     fig.tight_layout(rect=(0, 0.03 if caveat else 0, 1, 1))
@@ -265,7 +289,7 @@ def grouped_barh(categories: list[str], series: dict[str, list[float | None]], t
 def _pivot(rows, cat_key, series_key, value_key, cat_filter=None, series_order=None):
     rows = [r for r in rows if r.get(value_key) is not None and (cat_filter is None or cat_filter(r))]
     cats = list(dict.fromkeys(r[cat_key] for r in rows))
-    ser = series_order or list(dict.fromkeys(r[series_key] for r in rows))
+    ser = series_order or sorted(dict.fromkeys(r[series_key] for r in rows), key=_series_rank)
     data = {
         s: [next((r[value_key] for r in rows if r[cat_key] == c and r[series_key] == s), None) for c in cats]
         for s in ser
@@ -321,7 +345,7 @@ def figures(runs: list[dict], models: list[dict], native: list[dict], out: Path,
         cats, series = _pivot(sr, "model", "variant", "sentis_mb", series_order=size_variants)
         if cats:
             made.append(grouped_barh(cats, series, f"{track}: Sentis model size after import (MB)", "MB (log scale)",
-                                     out / f"size_{track}_{label}.png", log=True, value_fmt="{:.2f}",
+                                     out / f"size_{track}_{label}.png", log=True, value_fmt="{:.3g}",
                                      caveat="ModelWriter.Save byte count. fp16 = converter-side, +sentis_* = ModelQuantizer.QuantizeWeights after load."))  # fmt: skip
         mr = [m for m in models if m["track"] == track and m["category"] == "model" and m["import_p50_ms"] is not None]
         cats, series = _pivot(mr, "model", "variant", "import_p50_ms")
