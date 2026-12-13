@@ -95,3 +95,20 @@ def test_markdown_report_sections(report_file):
     assert "## pytorch" in md
     assert "pytorch/mlp/fp32_static" in md and "boom is not supported" in md
     assert "skipped" in md  # GPU rows are reported as skipped, never with numbers
+
+
+def test_status_matrix_marks_import_and_cpu_failures():
+    models = [
+        {"id": "t/a/v1", "track": "t", "model": "a", "variant": "v1", "category": "model", "import_ok": True},
+        {"id": "t/a/v2", "track": "t", "model": "a", "variant": "v2", "category": "model", "import_ok": False},
+        {"id": "t/b/v1", "track": "t", "model": "b", "variant": "v1", "category": "model", "import_ok": True},
+    ]
+    runs = [
+        {"id": "t/a/v1", "backend": "CPU", "input": "b1", "status": "ok"},
+        {"id": "t/b/v1", "backend": "CPU", "input": "b1", "status": "failed"},
+    ]
+    md = analyze.status_matrix(models, runs, "t")
+    lines = md.splitlines()
+    assert lines[0] == "| model | v1 | v2 |"
+    assert lines[2] == "| a | ✅ | ❌ import |"
+    assert lines[3] == "| b | ⚠️ CPU failed | - |"

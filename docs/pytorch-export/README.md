@@ -39,3 +39,38 @@ torch.export.save(ep, "model.pt2")
   Sentis の対応 op 一覧（静的チェック）との差分を Job Summary に出す。
   **これは静的チェックで、Unity での実インポートは行わない。** 新しい torch で作った `.pt2` を実際に Unity で
   読む検証はローカルで行う必要がある。
+
+## 動的形状の制限と回避策（実機で確認）
+
+`Dim("batch")` で batch を動的にした `.pt2` は、グラフ内で batch を使った形状計算があるとインポートに失敗する。
+
+| 失敗の形 | 原因になる書き方 | 該当したモデル |
+|---|---|---|
+| `torch.ops.aten.sym_size.int: Named symbolic ints are not supported` | `torch.flatten(x, 1)` など、batch のサイズを取り出して `view` に渡すもの | cnn, resnet18, mobilenet_v3_small（動的 batch）、transformer（動的系列長） |
+| `Model contains unsupported operator(s): _operator.mul` | batch と他の次元の積を計算するもの（LSTM / MultiheadAttention 内部の reshape） | lstm, transformer（動的 batch） |
+
+`sym_size.int` の出力は `.pt2`（torch 2.9.1）の `model.json` では `{"as_sym_int": {"as_name": "sym_size_int_1"}}` と
+名前付きで書かれる。Sentis の `TorchModelConverter.SetOutputSymInt` は `kind != "as_name"` を要求するため
+（`Editor/Torch/TorchModelConverter.cs` 316 行付近）、`sym_size.int` を含むグラフはこの検査で必ず止まる。
+
+形状計算が出ない Linear / MLP（`linear_relu`, `mlp`）の動的 batch はインポートでき、batch=4 の入力でも PyTorch と一致した。
+
+### 回避策: グローバルプールを `mean` に置き換える
+
+`AdaptiveAvgPool2d(1)` + `torch.flatten(x, 1)` を `x.mean(dim=(2, 3))` に置き換えると、`sym_size` も `view` も出なくなる
+（`flatten(x, 1)` は 2 次元テンソルに対して何も出力しない）。torchvision のモデルでもモジュールの差し替えだけで済む。
+
+```python
+class GlobalMeanPool(torch.nn.Module):
+    def __init__(self, keepdim):
+        super().__init__()
+        self.keepdim = keepdim
+
+    def forward(self, x):
+        return x.mean(dim=(2, 3), keepdim=self.keepdim)
+
+model = torchvision.models.resnet18(weights="IMAGENET1K_V1").eval()
+model.avgpool = GlobalMeanPool(keepdim=False)   # ヘッドだけ 2 次元に。SE ブロック内のプールは keepdim=True で置き換える
+```
+
+実装は [`export.patch_global_pool`](../../python/pytorch/export.py)、バリアント名は `fp32_dynamic_nosym`。

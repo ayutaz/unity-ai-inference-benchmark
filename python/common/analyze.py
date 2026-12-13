@@ -141,6 +141,30 @@ def write_csv(rows: list[dict], path: Path) -> None:
         w.writerows(rows)
 
 
+def status_matrix(models: list[dict], runs: list[dict], track: str, category: str = "model") -> str:
+    """model x variant: ✅ imported and CPU inference ok / ⚠️ imported but CPU failed / ❌ import failed / - not generated."""
+    ms = [m for m in models if m["track"] == track and m.get("category", "model") == category]
+    variants = list(dict.fromkeys(m["variant"] for m in ms))
+    cpu = {r["id"]: r["status"] for r in runs if r["backend"] == "CPU" and r["input"] == "b1"}
+    rows = []
+    for name in dict.fromkeys(m["model"] for m in ms):
+        row = {"model": name}
+        for v in variants:
+            m = next((m for m in ms if m["model"] == name and m["variant"] == v), None)
+            if m is None:
+                row[v] = "-"
+            elif m["import_ok"] is False:
+                row[v] = "❌ import"
+            elif m["import_ok"] is None:
+                row[v] = "❌ export"
+            elif cpu.get(m["id"]) == "ok":
+                row[v] = "✅"
+            else:
+                row[v] = f"⚠️ CPU {cpu.get(m['id'], 'not run')}"
+        rows.append(row)
+    return markdown_table(rows, ["model", *variants])
+
+
 def markdown_report(models: list[dict], runs: list[dict], label: str) -> str:
     """Per-track tables: import / load, CPU + GPU latency and numerical error, failures with their messages."""
     out = [f"# Unity {label} results", ""]
@@ -167,7 +191,8 @@ def markdown_report(models: list[dict], runs: list[dict], label: str) -> str:
                 "gpu": gpu.get("status", "-"), "gpu_p50_ms": gpu.get("resident_p50_ms"),
                 f"maxabs_vs_{ref}": cpu.get(f"maxabs_{ref}"), "top1": cpu.get(f"top1_{ref}"),
             })  # fmt: skip
-        out += ["", f"## {track}", "", markdown_table(rows, list(rows[0]) if rows else [])]
+        out += ["", f"## {track}", "", "### status (CPU, batch 1)", "", status_matrix(models, runs, track), ""]
+        out += ["### details", "", markdown_table(rows, list(rows[0]) if rows else [])]
         fails = [
             (m["id"], "import", m["import_error"]) for m in models if m["track"] == track and m["import_ok"] is False
         ]
@@ -289,6 +314,15 @@ def figures(runs: list[dict], models: list[dict], native: list[dict], out: Path,
             made.append(grouped_barh(cats, series, f"{track}: Sentis {backend} inference latency (p50, {label})",
                                      "ms per inference (log scale), lower is better", out / f"latency_{track}_{backend}_{label}.png",
                                      log=True, caveat="Sentis: Schedule + blocking download of outputs. 20 warmup, 100 iterations x 5 trials."))  # fmt: skip
+        size_variants = {"pytorch": ["fp32_static", "fp16", "fp32_static+sentis_fp16", "fp32_static+sentis_uint8"],
+                         "litert": ["fp32", "fp16", "fp32+sentis_fp16", "fp32+sentis_uint8"]}[track]  # fmt: skip
+        sr = [dict(m, sentis_mb=m["sentis_bytes"] / MB) for m in models
+              if m["track"] == track and m["variant"] in size_variants and m.get("sentis_bytes") and m["load_ok"]]  # fmt: skip
+        cats, series = _pivot(sr, "model", "variant", "sentis_mb", series_order=size_variants)
+        if cats:
+            made.append(grouped_barh(cats, series, f"{track}: Sentis model size after import (MB)", "MB (log scale)",
+                                     out / f"size_{track}_{label}.png", log=True, value_fmt="{:.2f}",
+                                     caveat="ModelWriter.Save byte count. fp16 = converter-side, +sentis_* = ModelQuantizer.QuantizeWeights after load."))  # fmt: skip
         mr = [m for m in models if m["track"] == track and m["category"] == "model" and m["import_p50_ms"] is not None]
         cats, series = _pivot(mr, "model", "variant", "import_p50_ms")
         if cats:
