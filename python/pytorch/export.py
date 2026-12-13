@@ -37,6 +37,33 @@ def export_program(model, args, dynamic_shapes=None, decompose: bool = True):
     return ep
 
 
+class GlobalMeanPool(torch.nn.Module):
+    """``AdaptiveAvgPool2d(1)`` as ``mean(dim=(2, 3))``. With ``keepdim=False`` it also replaces the following
+    ``flatten(x, 1)`` (which becomes a no-op on a 2-D tensor), so no shape arithmetic on the batch dimension
+    (``sym_size`` / ``_operator.mul``) ends up in the exported graph."""
+
+    def __init__(self, keepdim: bool):
+        super().__init__()
+        self.keepdim = keepdim
+
+    def forward(self, x):
+        return x.mean(dim=(2, 3), keepdim=self.keepdim)
+
+
+def patch_global_pool(model: torch.nn.Module, head: str = "avgpool") -> int:
+    """Replace every ``AdaptiveAvgPool2d(1)`` in place: the classifier head pool (attribute ``head`` of the root module,
+    the torchvision convention; squeeze-excitation blocks also call theirs ``avgpool``) with a 2-D mean, the others (e.g. squeeze-excitation) with an exact 4-D mean.
+    Sentis 2.6.1 rejects ``torch.ops.aten.sym_size.int`` outputs ("Named symbolic ints are not supported"), which
+    ``torch.flatten(x, 1)`` produces under a dynamic batch."""
+    count = 0
+    for parent in model.modules():
+        for name, child in list(parent.named_children()):
+            if isinstance(child, torch.nn.AdaptiveAvgPool2d) and child.output_size in (1, (1, 1)):
+                setattr(parent, name, GlobalMeanPool(keepdim=not (parent is model and name == head)))
+                count += 1
+    return count
+
+
 def save_pt2(ep, path: str | Path) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

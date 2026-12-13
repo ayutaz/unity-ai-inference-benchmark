@@ -24,6 +24,7 @@ VARIANTS = [
     "fp32_static",
     "fp32_dynamic",
     "fp32_dynamic_seq",
+    "fp32_dynamic_nosym",
     "fp16",
     "bf16",
     "onnx_fp32",
@@ -79,6 +80,8 @@ def _onnx_ops(path: Path) -> list[str]:
 def _variant_supported(spec, variant: str) -> bool:
     if variant.endswith("dynamic_seq"):
         return spec.dynamic_seq_axis is not None
+    if variant == "fp32_dynamic_nosym":  # only models with a global pool head (flatten -> sym_size under dynamic batch)
+        return any(isinstance(m, torch.nn.AdaptiveAvgPool2d) for m in spec.build().modules())
     return True
 
 
@@ -154,6 +157,14 @@ def _model_entries(spec, variants, models_root: Path, data_root: Path, asset_pre
                     xs = tuple(t.to(LOWP[variant]) for t in x1)
                 elif variant == "fp32_dynamic":
                     dyn, xs = export.dynamic_batch(spec), spec.example_inputs(batch=2)
+                elif variant == "fp32_dynamic_nosym":
+                    m = spec.build()
+                    n = export.patch_global_pool(m)
+                    dyn, xs = export.dynamic_batch(spec), spec.example_inputs(batch=2)
+                    entry.notes = (entry.notes + " " if entry.notes else "") + (
+                        f"workaround: {n} AdaptiveAvgPool2d(1) replaced by mean(dim=(2,3)) (head without keepdim) "
+                        "so torch.flatten emits no sym_size under a dynamic batch"
+                    )
                 elif variant == "fp32_dynamic_seq":
                     dyn = export.dynamic_seq(spec)
                     xs = spec.example_inputs(batch=1, seq=spec.input_shapes[0][spec.dynamic_seq_axis] + 4)
@@ -169,7 +180,7 @@ def _model_entries(spec, variants, models_root: Path, data_root: Path, asset_pre
                     entry.references[f"pytorch_{variant}"] = _save_refs(
                         data_root, rel_dir, f"pytorch_{variant}", lowp, "b1"
                     )
-                if variant == "fp32_dynamic":
+                if variant in ("fp32_dynamic", "fp32_dynamic_nosym"):
                     entry.extra_input_sets = [extra_set("b4", spec.example_inputs(batch=4))]
                 if variant == "fp32_dynamic_seq":
                     seq = spec.input_shapes[0][spec.dynamic_seq_axis] * 2

@@ -66,8 +66,8 @@ class SmallCNN(nn.Module):
             nn.Conv2d(3, 16, 3, padding=1), nn.BatchNorm2d(16), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(16, 32, 3, padding=1), nn.BatchNorm2d(32), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(32, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(),
-            nn.AdaptiveAvgPool2d(1),
         )  # fmt: skip
+        self.avgpool = nn.AdaptiveAvgPool2d(1)  # same layout as torchvision (features -> avgpool -> flatten -> fc)
         self.fc = nn.Linear(64, 10)
         # make BatchNorm statistics non-trivial so the folded graph is actually tested
         g = torch.Generator().manual_seed(SEED)
@@ -77,7 +77,7 @@ class SmallCNN(nn.Module):
                 m.running_var.copy_(torch.rand(m.num_features, generator=g) + 0.5)
 
     def forward(self, x):
-        return self.fc(torch.flatten(self.features(x), 1))
+        return self.fc(torch.flatten(self.avgpool(self.features(x)), 1))
 
 
 class LSTMModel(nn.Module):

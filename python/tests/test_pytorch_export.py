@@ -127,3 +127,33 @@ def test_generate_small_subset_writes_manifest(tmp_path):
         assert "pytorch" in e.references
     dyn = next(e for e in m.entries if e.variant == "fp32_dynamic")
     assert dyn.dynamic and dyn.extra_input_sets and dyn.extra_input_sets[0]["inputs"][0]["shape"][0] == 4
+
+
+@pytest.mark.parametrize("name", ["cnn", "mobilenet_v3_small"])
+def test_symbolic_free_patch_removes_sym_size_and_keeps_outputs(name):
+    spec = models.ZOO[name]
+    model = spec.build()
+    x = spec.example_inputs(batch=2)
+    ref = model(*x)
+    assert any(
+        "sym_size" in op for op in export.exported_ops(export.export_program(model, x, export.dynamic_batch(spec)))
+    )
+    n = export.patch_global_pool(model)
+    assert n >= 1
+    ep = export.export_program(model, x, export.dynamic_batch(spec))
+    ops = export.exported_ops(ep)
+    assert not any("sym_size" in op for op in ops), ops
+    torch.testing.assert_close(ep.module()(*x), ref, rtol=1e-5, atol=1e-5)
+    x4 = spec.example_inputs(batch=4)
+    assert ep.module()(*x4).shape[0] == 4
+
+
+def test_generate_nosym_variant_only_for_pool_models(tmp_path):
+    entries = gen.generate(names=["linear_relu", "cnn"], variants=["fp32_dynamic_nosym"], models_root=tmp_path / "M",
+                           data_root=tmp_path / "d", asset_prefix="Assets/Models", include_probes=False)  # fmt: skip
+    ids = {e.id for e in entries}
+    assert ids == {"pytorch/cnn/fp32_dynamic_nosym"}
+    e = entries[0]
+    assert e.export_ok, e.export_error
+    assert e.dynamic and e.extra_input_sets[0]["tag"] == "b4"
+    assert not any("sym_size" in op for op in e.source_ops)
