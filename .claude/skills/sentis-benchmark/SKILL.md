@@ -24,6 +24,21 @@ uv run python -m litert.generate
 - `UnityProject/Assets/StreamingAssets/bench/manifest.json`（Unity はこれだけを読む）
 - `results/python/*.json`（変換時間・演算子一覧・Sentis 対応の静的判定）
 
+注意: `generate` は manifest 内の **トラック単位で全エントリを置き換える**。`--models` で一部だけ生成すると
+そのトラックの他のモデルが manifest から消えるので、本番の manifest を作るときは全モデルで実行する。
+
+FP32 エントリ（`pytorch/*/fp32_static`, `litert/*/fp32`）からは `+sentis_fp16` / `+sentis_uint8` の派生エントリが
+自動で作られる（同じアセットを読み、Unity 側で `ModelQuantizer.QuantizeWeights` を適用）。
+
+ネイティブ基準（LiteRT / ONNX Runtime / torch.export）:
+
+```bash
+uv run python -m common.native_bench          # results/python/native_local.json（threads 1 と既定）
+```
+
+最新 torch の互換性（静的チェック）は GitHub Actions の `torch-compat`（週次・手動）で確認する。
+ローカルでは `uv run python -m pytorch.compat`。
+
 ## 2. Unity（CLI）
 
 ```bash
@@ -39,13 +54,17 @@ uv run python scripts/unity.py player --filter pytorch/  # Player 計測（GPU �
 ## 3. 解析
 
 ```bash
-uv run python -m common.analyze   # results/*.csv, results/*.md, results/figures/*.png
+uv run python -m common.analyze   # results/summary/{models,runs}_<label>.csv, report_<label>.md, summary.json, results/figures/*.png
 ```
+
+`report_<label>.md` にトラック別の表（インポート成否・CPU/GPU 時間・誤差）と失敗一覧（エラーメッセージ + Sentis 内の
+スタック先頭）が出る。記事や docs の数値はここから転記する（手で計算した値を書かない）。
 
 ## モデルを追加するとき
 
 - PyTorch: `python/pytorch/models.py` の `ZOO` に `ModelSpec` を追加（入力 shape・名前・task）。op 単体の検証は `probes.py` に raw / workaround の対で追加し、`python/tests/test_pytorch_export.py` が自動で検証する。
-- LiteRT: `python/litert/models.py` に Keras モデルを追加。
+- LiteRT: `python/litert/models.py` に Keras モデルを追加。ランダム初期化の深いモデルは出力が潰れやすいので
+  `calibrate_batchnorm` を通し、参照出力の `std` が極端に小さくないか確認する（EfficientNet-Lite0 で 1e-11 になった前例あり）。
 - C# 側の変更は不要（manifest 駆動）。
 
 ## 計測値の意味（InferenceResult）
@@ -58,3 +77,10 @@ uv run python -m common.analyze   # results/*.csv, results/*.md, results/figures
 | `download` | 計算済み出力の Download のみ |
 | `gpu` | CommandBuffer + GPU Recorder のタイムスタンプ（Player/PlayMode のみ） |
 | `gcAllocBytesPerSchedule` | Schedule 1 回あたりの GC Alloc |
+
+## 既知の Sentis 2.6.1 の挙動（実測で確認済み）
+
+- LiteRT: 複数シグネチャの .tflite は Subgraph#0 しか変換されず、2 つ目以降のシグネチャを選ぶと別テンソル
+  （重み定数など）が黙って出力される。`docs/litert/README.md` 参照。
+- LiteRT: `QUANTIZE` 未対応（int8_float_io はインポート失敗）。INT8 重みの `FULLY_CONNECTED` は
+  「not supported with type Int」でインポート失敗。hard-swish の `MUL` が INT8 だと `PartialTensor.Broadcast` で NRE。

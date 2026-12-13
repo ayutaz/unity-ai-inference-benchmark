@@ -36,6 +36,7 @@ uv run python -m litert.generate                  # .tflite/.onnx + 参照出力
 uv run python scripts/unity.py test editmode      # Unity EditMode テスト（CLI）
 uv run python scripts/unity.py bench              # Editor ベンチマーク → results/raw/
 uv run python scripts/unity.py build && uv run python scripts/unity.py player
+uv run python -m common.native_bench              # ネイティブ基準（LiteRT / ORT / torch.export）
 uv run python -m common.analyze                   # CSV / Markdown / グラフ
 ```
 
@@ -48,3 +49,7 @@ Unity Editor: `C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe`
 - `-nographics` を付けると GPUCompute が使えない。
 - torch.export: LSTM は Core ATen 分解でループ展開されるため系列長を動的にできない。ONNX エクスポーターの動的 batch は `min=2` が必要な場合がある。
 - Sentis の `.pt2` / `.tflite` インポーターは ONNX と違い動的次元を固定値に上書きする設定がない。
+- `pytorch.generate` / `litert.generate` は manifest をトラック単位で置き換える（`--models` で一部だけ生成すると他が消える）。
+- Sentis の LiteRT インポーターは Subgraph#0 しか変換しない。2 つ目以降のシグネチャを選ぶと誤った出力が警告だけで返る。
+- torch は Sentis 2.6.1 の対応版 2.9.1 に固定（Dependabot から除外）。新しい torch は `torch-compat` ワークフローで静的に確認する。
+- Unity 実行中（batchmode 含む）は同じプロジェクトで別の Unity CLI を起動できない（プロジェクトロック）。
