@@ -25,6 +25,7 @@ VARIANTS = [
     "fp32_dynamic",
     "fp32_dynamic_seq",
     "fp32_dynamic_nosym",
+    "fp32_dynamic_seq_nosym",
     "fp16",
     "bf16",
     "onnx_fp32",
@@ -77,11 +78,18 @@ def _onnx_ops(path: Path) -> list[str]:
     return sorted({n.op_type for n in onnx.load(str(path), load_external_data=False).graph.node})
 
 
+def _has_symbolic_workaround(spec) -> bool:
+    """Models with a layer that `export.patch_for_dynamic_shapes` rewrites (global pool head, Transformer encoder)."""
+    return any(
+        isinstance(m, (torch.nn.AdaptiveAvgPool2d, torch.nn.TransformerEncoderLayer)) for m in spec.build().modules()
+    )
+
+
 def _variant_supported(spec, variant: str) -> bool:
-    if variant.endswith("dynamic_seq"):
-        return spec.dynamic_seq_axis is not None
-    if variant == "fp32_dynamic_nosym":  # only models with a global pool head (flatten -> sym_size under dynamic batch)
-        return any(isinstance(m, torch.nn.AdaptiveAvgPool2d) for m in spec.build().modules())
+    if "dynamic_seq" in variant and spec.dynamic_seq_axis is None:
+        return False
+    if variant.endswith("_nosym"):
+        return _has_symbolic_workaround(spec)
     return True
 
 
@@ -157,13 +165,16 @@ def _model_entries(spec, variants, models_root: Path, data_root: Path, asset_pre
                     xs = tuple(t.to(LOWP[variant]) for t in x1)
                 elif variant == "fp32_dynamic":
                     dyn, xs = export.dynamic_batch(spec), spec.example_inputs(batch=2)
-                elif variant == "fp32_dynamic_nosym":
+                elif variant.endswith("_nosym"):
                     m = spec.build()
-                    n = export.patch_global_pool(m)
-                    dyn, xs = export.dynamic_batch(spec), spec.example_inputs(batch=2)
+                    patches = export.patch_for_dynamic_shapes(m)
+                    if variant == "fp32_dynamic_nosym":
+                        dyn, xs = export.dynamic_batch(spec), spec.example_inputs(batch=2)
+                    else:
+                        dyn = export.dynamic_seq(spec)
+                        xs = spec.example_inputs(batch=1, seq=spec.input_shapes[0][spec.dynamic_seq_axis] + 4)
                     entry.notes = (entry.notes + " " if entry.notes else "") + (
-                        f"workaround: {n} AdaptiveAvgPool2d(1) replaced by mean(dim=(2,3)) (head without keepdim) "
-                        "so torch.flatten emits no sym_size under a dynamic batch"
+                        "workaround (no sym_size / _operator nodes under dynamic shapes): " + "; ".join(patches)
                     )
                 elif variant == "fp32_dynamic_seq":
                     dyn = export.dynamic_seq(spec)
@@ -182,7 +193,7 @@ def _model_entries(spec, variants, models_root: Path, data_root: Path, asset_pre
                     )
                 if variant in ("fp32_dynamic", "fp32_dynamic_nosym"):
                     entry.extra_input_sets = [extra_set("b4", spec.example_inputs(batch=4))]
-                if variant == "fp32_dynamic_seq":
+                if variant in ("fp32_dynamic_seq", "fp32_dynamic_seq_nosym"):
                     seq = spec.input_shapes[0][spec.dynamic_seq_axis] * 2
                     entry.extra_input_sets = [extra_set(f"s{seq}", spec.example_inputs(batch=1, seq=seq))]
                 unsupported = export.unsupported_by_sentis(res.ops)

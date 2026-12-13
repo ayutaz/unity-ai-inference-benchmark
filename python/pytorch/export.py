@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import time
 import traceback
 from dataclasses import dataclass, field
@@ -64,6 +65,79 @@ def patch_global_pool(model: torch.nn.Module, head: str = "avgpool") -> int:
     return count
 
 
+class TokenLinear(torch.nn.Module):
+    """``nn.Linear`` over the last dim of a ``(B, S, E)`` tensor, written as a kernel-1 ``conv1d``.
+
+    Core ATen decomposes ``linear`` on 3-D input into ``view(B*S, E) -> mm -> view(B, S, D)``, which needs
+    ``sym_size`` / ``_operator.mul`` under a dynamic batch or sequence; ``convolution`` needs neither."""
+
+    def __init__(self, weight: torch.Tensor, bias: torch.Tensor):
+        super().__init__()
+        self.weight = torch.nn.Parameter(weight.detach().clone().unsqueeze(-1))  # (out, in, 1)
+        self.bias = torch.nn.Parameter(bias.detach().clone())
+
+    def forward(self, x):
+        return torch.nn.functional.conv1d(x.transpose(1, 2), self.weight, self.bias).transpose(1, 2)
+
+
+class HeadwiseSelfAttention(torch.nn.Module):
+    """Self-attention equal to ``nn.MultiheadAttention(batch_first=True)`` without reshaping the batch / sequence:
+    one projection per head (``TokenLinear``), ``bmm`` attention per head, heads joined with ``cat``."""
+
+    batch_first = False  # keeps TransformerEncoder(Layer) off the fused fast path, which needs MultiheadAttention
+
+    def __init__(self, mha: torch.nn.MultiheadAttention):
+        super().__init__()
+        e, h = mha.embed_dim, mha.num_heads
+        d = e // h
+        self.scale = 1.0 / math.sqrt(d)
+        w, b = mha.in_proj_weight, mha.in_proj_bias
+
+        def heads(offset):
+            return torch.nn.ModuleList(
+                TokenLinear(w[offset + i * d : offset + (i + 1) * d], b[offset + i * d : offset + (i + 1) * d])
+                for i in range(h)
+            )
+
+        self.q, self.k, self.v = heads(0), heads(e), heads(2 * e)
+        self.out = TokenLinear(mha.out_proj.weight, mha.out_proj.bias)
+
+    def forward(self, query, key, value, attn_mask=None, key_padding_mask=None, need_weights=False, is_causal=False,
+                **_):  # fmt: skip
+        if attn_mask is not None or key_padding_mask is not None:
+            raise NotImplementedError("masks are not supported by HeadwiseSelfAttention")
+        out = [
+            torch.softmax(torch.bmm(q(query), k(key).transpose(1, 2)) * self.scale, dim=-1).bmm(v(value))
+            for q, k, v in zip(self.q, self.k, self.v, strict=True)
+        ]
+        return self.out(torch.cat(out, dim=-1)), None
+
+
+def patch_transformer_encoder(model: torch.nn.Module) -> int:
+    """Rewrite every ``nn.TransformerEncoderLayer(batch_first=True)`` in place so that ``torch.export`` with a dynamic
+    batch or sequence emits no ``sym_size`` / ``_operator`` nodes (Sentis 2.6.1 rejects both). Returns the layer count."""
+    count = 0
+    for layer in model.modules():
+        if isinstance(layer, torch.nn.TransformerEncoderLayer):
+            if not layer.self_attn.batch_first:
+                raise ValueError("only batch_first=True layers are supported")
+            layer.self_attn = HeadwiseSelfAttention(layer.self_attn)
+            layer.linear1 = TokenLinear(layer.linear1.weight, layer.linear1.bias)
+            layer.linear2 = TokenLinear(layer.linear2.weight, layer.linear2.bias)
+            count += 1
+    return count
+
+
+def patch_for_dynamic_shapes(model: torch.nn.Module) -> list[str]:
+    """Apply every symbolic-shape workaround that matches the model; returns a description of each applied patch."""
+    done = []
+    if n := patch_global_pool(model):
+        done.append(f"{n} AdaptiveAvgPool2d(1) -> mean(dim=(2,3))")
+    if n := patch_transformer_encoder(model):
+        done.append(f"{n} TransformerEncoderLayer: linear -> kernel-1 conv1d, attention per head with bmm (no view)")
+    return done
+
+
 def save_pt2(ep, path: str | Path) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -80,7 +154,8 @@ def exported_ops(ep) -> list[str]:
         if isinstance(n.target, torch._ops.OpOverload):
             ops.add(f"torch.ops.{n.target}")
         elif getattr(n.target, "__module__", "") == "_operator":
-            continue  # getitem etc. are handled structurally by the importer
+            if n.target.__name__ != "getitem":  # getitem is folded into multi-output nodes when serialized
+                ops.add(f"_operator.{n.target.__name__}")  # symbolic shape arithmetic; Sentis rejects it
         else:
             ops.add(f"{getattr(n.target, '__module__', '?')}.{getattr(n.target, '__name__', n.target)}")
     return sorted(ops)

@@ -157,3 +157,48 @@ def test_generate_nosym_variant_only_for_pool_models(tmp_path):
     assert e.export_ok, e.export_error
     assert e.dynamic and e.extra_input_sets[0]["tag"] == "b4"
     assert not any("sym_size" in op for op in e.source_ops)
+
+
+def test_exported_ops_reports_symbolic_arithmetic_but_not_getitem():
+    # Sentis rejects `_operator.mul` (dynamic LSTM / MultiheadAttention); getitem is folded into multi-output nodes.
+    spec = models.ZOO["lstm"]
+    ep = export.export_program(spec.build(), spec.example_inputs(batch=2), export.dynamic_batch(spec))
+    ops = export.exported_ops(ep)
+    assert "_operator.mul" in ops
+    assert "_operator.getitem" not in ops
+    assert "_operator.mul" in export.unsupported_by_sentis(ops)
+
+
+@pytest.mark.parametrize("dim", ["batch", "seq"])
+def test_transformer_patch_removes_symbolic_shapes_and_keeps_outputs(dim):
+    spec = models.ZOO["transformer"]
+    model = spec.build()
+    dyn = export.dynamic_batch(spec) if dim == "batch" else export.dynamic_seq(spec)
+    x = spec.example_inputs(batch=2) if dim == "batch" else spec.example_inputs(batch=1, seq=20)
+    before = export.exported_ops(export.export_program(model, x, dyn))
+    assert any("sym_size" in op or op.startswith("_operator.") for op in before)
+    refs = {k: model(*v) for k, v in {"x": x, "b4": spec.example_inputs(batch=4),
+                                       "s32": spec.example_inputs(batch=1, seq=32)}.items()}  # fmt: skip
+    assert export.patch_transformer_encoder(model) == 2
+    ep = export.export_program(model, x, dyn)
+    ops = export.exported_ops(ep)
+    assert not any("sym_size" in op or op.startswith("_operator.") for op in ops), ops
+    assert not export.unsupported_by_sentis(ops)
+    torch.testing.assert_close(ep.module()(*x), refs["x"], rtol=1e-5, atol=1e-5)
+    other = "b4" if dim == "batch" else "s32"
+    xo = spec.example_inputs(batch=4) if dim == "batch" else spec.example_inputs(batch=1, seq=32)
+    torch.testing.assert_close(ep.module()(*xo), refs[other], rtol=1e-5, atol=1e-5)
+
+
+def test_generate_symbolic_free_variants(tmp_path):
+    entries = gen.generate(names=["linear_relu", "cnn", "transformer"],
+                           variants=["fp32_dynamic_nosym", "fp32_dynamic_seq_nosym"], models_root=tmp_path / "M",
+                           data_root=tmp_path / "d", asset_prefix="Assets/Models", include_probes=False)  # fmt: skip
+    by_id = {e.id: e for e in entries}
+    assert set(by_id) == {"pytorch/cnn/fp32_dynamic_nosym", "pytorch/transformer/fp32_dynamic_nosym",
+                          "pytorch/transformer/fp32_dynamic_seq_nosym"}  # fmt: skip
+    for e in by_id.values():
+        assert e.export_ok, e.export_error
+        assert not any("sym_size" in op or op.startswith("_operator.") for op in e.source_ops), e.source_ops
+    assert by_id["pytorch/transformer/fp32_dynamic_seq_nosym"].extra_input_sets[0]["tag"] == "s32"
+    assert by_id["pytorch/transformer/fp32_dynamic_nosym"].extra_input_sets[0]["tag"] == "b4"
