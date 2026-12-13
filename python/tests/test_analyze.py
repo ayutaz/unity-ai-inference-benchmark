@@ -95,6 +95,7 @@ def test_markdown_report_sections(report_file):
     assert "## pytorch" in md
     assert "pytorch/mlp/fp32_static" in md and "boom is not supported" in md
     assert "skipped" in md  # GPU rows are reported as skipped, never with numbers
+    assert "### graph structure" in md and "MatMul:3 Relu:2" in md
 
 
 def test_status_matrix_marks_import_and_cpu_failures():

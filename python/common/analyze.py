@@ -209,8 +209,15 @@ def markdown_report(models: list[dict], runs: list[dict], label: str) -> str:
                 "gpu": gpu.get("status", "-"), "gpu_p50_ms": gpu.get("resident_p50_ms"),
                 f"maxabs_vs_{ref}": cpu.get(f"maxabs_{ref}"), "top1": cpu.get(f"top1_{ref}"),
             })  # fmt: skip
+            if track == "litert":
+                rows[-1]["maxabs_vs_litert"] = cpu.get("maxabs_litert")  # "-" = no comparable reference
         out += ["", f"## {track}", "", "### status (CPU, batch 1)", "", status_matrix(models, runs, track), ""]
         out += ["### details", "", markdown_table(rows, list(rows[0]) if rows else [])]
+        graph_rows = [m for m in models if m["track"] == track and m["load_ok"] and m.get("category") == "model"
+                      and "+sentis" not in m["variant"]]  # fmt: skip
+        if graph_rows:
+            out += ["", "### graph structure (Sentis layers after import)", "",
+                    markdown_table(graph_rows, ["id", "layer_count", "constant_bytes", "top_ops"])]  # fmt: skip
         fails = [
             (m["id"], "import", m["import_error"]) for m in models if m["track"] == track and m["import_ok"] is False
         ]
