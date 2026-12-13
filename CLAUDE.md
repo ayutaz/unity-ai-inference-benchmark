@@ -38,6 +38,7 @@ uv run python scripts/unity.py bench              # Editor ベンチマーク �
 uv run python scripts/unity.py build && uv run python scripts/unity.py player
 uv run python -m common.native_bench              # ネイティブ基準（LiteRT / ORT / torch.export）
 uv run python -m common.analyze                   # CSV / Markdown / グラフ
+uv run python -m common.realimages                # 実画像（Imagenette）評価の準備 → scripts/unity.py eval → --score
 ```
 
 Unity Editor: `C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe`
@@ -56,3 +57,5 @@ Unity Editor: `C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe`
 - Unity 実行中（batchmode 含む）は同じプロジェクトで別の Unity CLI を起動できない（プロジェクトロック）。
 - Release ビルドの Player では `GC Allocated In Frame` が常に 0（`DownloadToArray` 込みでも 0）。`common.analyze` は全件 0 のとき GC 列を空にする。Player で GC を測るなら Development Build が必要（速度は変わる）。
 - Player はインポートしない（Editor でインポートに成功したモデルだけが `ModelRegistry` でビルドに入る）。レポートでは `not in build` と表示される。
+- `*.generate` は manifest を置き換えるので `eval_set`（実画像評価）が消える。`common.realimages` を再実行する。
+- Sentis の Uint8 重み量子化は per-tensor。BN を畳み込んだ MobileNet 系は実画像で崩れる（乱数入力の誤差では見えにくい）。

@@ -1,0 +1,40 @@
+id,backend,runner,track,model,variant,format,precision,status,error,count,top1_agree_keras,maxabs_keras,top1_agree_litert,maxabs_litert,ref_top1_acc_keras,ref_top1_acc_litert,top1_acc,top1_agree_pytorch,maxabs_pytorch,ref_top1_acc_pytorch
+litert/efficientnet_lite0/dynamic_range,,editor,litert,efficientnet_lite0,dynamic_range,tflite,dynamic_range,failed,no ModelAsset (import failed),,,,,,,,,,,
+litert/efficientnet_lite0/fp16,CPU,editor,litert,efficientnet_lite0,fp16,tflite,fp16,ok,,100,0.98,0.011315107345581055,1.0,1.043081283569336e-05,,,,,,
+litert/efficientnet_lite0/fp32,CPU,editor,litert,efficientnet_lite0,fp32,tflite,fp32,ok,,100,1.0,1.0788440704345703e-05,1.0,1.0818243026733398e-05,,,,,,
+litert/efficientnet_lite0/fp32+sentis_fp16,CPU,editor,litert,efficientnet_lite0,fp32+sentis_fp16,tflite,sentis_fp16,ok,,100,0.98,0.011267662048339844,0.98,0.011268436908721924,,,,,,
+litert/efficientnet_lite0/fp32+sentis_uint8,CPU,editor,litert,efficientnet_lite0,fp32+sentis_uint8,tflite,sentis_uint8,ok,,100,0.83,0.18719074130058289,0.83,0.18719181418418884,,,,,,
+litert/efficientnet_lite0/int8_float_io,,editor,litert,efficientnet_lite0,int8_float_io,tflite,int8,failed,no ModelAsset (import failed),,,,,,,,,,,
+litert/efficientnet_lite0/onnx_fp32,CPU,editor,litert,efficientnet_lite0,onnx_fp32,onnx,fp32,ok,,100,1.0,9.03010368347168e-06,,,,,,,,
+litert/mobilenet_v2/dynamic_range,,editor,litert,mobilenet_v2,dynamic_range,tflite,dynamic_range,failed,no ModelAsset (import failed),,,,,,,,,,,
+litert/mobilenet_v2/fp16,CPU,editor,litert,mobilenet_v2,fp16,tflite,fp16,ok,,100,1.0,0.027934923768043518,1.0,4.6193599700927734e-06,0.72,0.72,0.72,,,
+litert/mobilenet_v2/fp32,CPU,editor,litert,mobilenet_v2,fp32,tflite,fp32,ok,,100,1.0,8.553266525268555e-06,1.0,6.139278411865234e-06,0.72,0.72,0.72,,,
+litert/mobilenet_v2/fp32+sentis_fp16,CPU,editor,litert,mobilenet_v2,fp32+sentis_fp16,tflite,sentis_fp16,ok,,100,1.0,0.02800026535987854,1.0,0.027998462319374084,0.72,0.72,0.72,,,
+litert/mobilenet_v2/fp32+sentis_uint8,CPU,editor,litert,mobilenet_v2,fp32+sentis_uint8,tflite,sentis_uint8,ok,,100,0.01,0.9825826212909305,0.01,0.9825827405002201,0.72,0.72,0.01,,,
+litert/mobilenet_v2/int8_float_io,,editor,litert,mobilenet_v2,int8_float_io,tflite,int8,failed,no ModelAsset (import failed),,,,,,,,,,,
+litert/mobilenet_v2/onnx_fp32,CPU,editor,litert,mobilenet_v2,onnx_fp32,onnx,fp32,ok,,100,1.0,4.9173831939697266e-06,,,0.72,,0.72,,,
+litert/mobilenet_v3_small/dynamic_range,CPU,editor,litert,mobilenet_v3_small,dynamic_range,tflite,dynamic_range,failed,"NullReferenceException: Object reference not set to an instance of an object @ Unity.InferenceEngine.Layers.Conv.Execute (Unity.InferenceEngine.ExecutionContext ctx) | Unity.InferenceEngine.Worker.Schedule () | Unity.InferenceEngine.Worker.Schedule (Unity.InferenceEngine.Tensor input) | UAIB.EvalRunner.RunSamples (Unity.InferenceEngine.Model model, Unity.InferenceEngine.BackendType backend, System.Single[] stacked, System.Int32[] shape, System.Int32[]& outShape)",,,,,,,,,,,
+litert/mobilenet_v3_small/fp16,CPU,editor,litert,mobilenet_v3_small,fp16,tflite,fp16,ok,,100,1.0,0.016628921031951904,1.0,8.225440979003906e-06,0.74,0.74,0.74,,,
+litert/mobilenet_v3_small/fp32,CPU,editor,litert,mobilenet_v3_small,fp32,tflite,fp32,ok,,100,1.0,6.258487701416016e-06,1.0,6.079673767089844e-06,0.74,0.74,0.74,,,
+litert/mobilenet_v3_small/fp32+sentis_fp16,CPU,editor,litert,mobilenet_v3_small,fp32+sentis_fp16,tflite,sentis_fp16,ok,,100,1.0,0.01808345317840576,1.0,0.018078893423080444,0.74,0.74,0.74,,,
+litert/mobilenet_v3_small/fp32+sentis_uint8,CPU,editor,litert,mobilenet_v3_small,fp32+sentis_uint8,tflite,sentis_uint8,ok,,100,0.0,0.9992997605295386,0.0,0.9992997605295386,0.74,0.74,0.0,,,
+litert/mobilenet_v3_small/int8_float_io,,editor,litert,mobilenet_v3_small,int8_float_io,tflite,int8,failed,no ModelAsset (import failed),,,,,,,,,,,
+litert/mobilenet_v3_small/onnx_fp32,CPU,editor,litert,mobilenet_v3_small,onnx_fp32,onnx,fp32,ok,,100,1.0,3.7848949432373047e-06,,,0.74,,0.74,,,
+pytorch/mobilenet_v3_small/bf16,CPU,editor,pytorch,mobilenet_v3_small,bf16,pt2,bf16,ok,,100,,,,,,,0.7,0.96,2.1581936478614807,0.7
+pytorch/mobilenet_v3_small/fp16,CPU,editor,pytorch,mobilenet_v3_small,fp16,pt2,fp16,ok,,100,,,,,,,0.7,1.0,0.19101333618164062,0.7
+pytorch/mobilenet_v3_small/fp32_dynamic,,editor,pytorch,mobilenet_v3_small,fp32_dynamic,pt2,fp32,failed,no ModelAsset (import failed),,,,,,,,,,,
+pytorch/mobilenet_v3_small/fp32_dynamic_nosym,CPU,editor,pytorch,mobilenet_v3_small,fp32_dynamic_nosym,pt2,fp32,ok,,100,,,,,,,0.7,1.0,4.291534423828125e-05,0.7
+pytorch/mobilenet_v3_small/fp32_static,CPU,editor,pytorch,mobilenet_v3_small,fp32_static,pt2,fp32,ok,,100,,,,,,,0.7,1.0,4.1961669921875e-05,0.7
+pytorch/mobilenet_v3_small/fp32_static+sentis_fp16,CPU,editor,pytorch,mobilenet_v3_small,fp32_static+sentis_fp16,pt2,sentis_fp16,ok,,100,,,,,,,0.7,1.0,0.2782473564147949,0.7
+pytorch/mobilenet_v3_small/fp32_static+sentis_uint8,CPU,editor,pytorch,mobilenet_v3_small,fp32_static+sentis_uint8,pt2,sentis_uint8,ok,,100,,,,,,,0.01,0.01,24.370431184768677,0.7
+pytorch/mobilenet_v3_small/onnx_fp32,CPU,editor,pytorch,mobilenet_v3_small,onnx_fp32,onnx,fp32,ok,,100,,,,,,,0.7,1.0,5.7578086853027344e-05,0.7
+pytorch/mobilenet_v3_small/onnx_fp32_dynamic,CPU,editor,pytorch,mobilenet_v3_small,onnx_fp32_dynamic,onnx,fp32,ok,,100,,,,,,,0.7,1.0,5.7578086853027344e-05,0.7
+pytorch/resnet18/bf16,CPU,editor,pytorch,resnet18,bf16,pt2,bf16,ok,,100,,,,,,,0.72,1.0,0.23744678497314453,0.72
+pytorch/resnet18/fp16,CPU,editor,pytorch,resnet18,fp16,pt2,fp16,ok,,100,,,,,,,0.72,1.0,0.0285797119140625,0.72
+pytorch/resnet18/fp32_dynamic,,editor,pytorch,resnet18,fp32_dynamic,pt2,fp32,failed,no ModelAsset (import failed),,,,,,,,,,,
+pytorch/resnet18/fp32_dynamic_nosym,CPU,editor,pytorch,resnet18,fp32_dynamic_nosym,pt2,fp32,ok,,100,,,,,,,0.72,1.0,2.6702880859375e-05,0.72
+pytorch/resnet18/fp32_static,CPU,editor,pytorch,resnet18,fp32_static,pt2,fp32,ok,,100,,,,,,,0.72,1.0,2.47955322265625e-05,0.72
+pytorch/resnet18/fp32_static+sentis_fp16,CPU,editor,pytorch,resnet18,fp32_static+sentis_fp16,pt2,sentis_fp16,ok,,100,,,,,,,0.72,1.0,0.016987919807434082,0.72
+pytorch/resnet18/fp32_static+sentis_uint8,CPU,editor,pytorch,resnet18,fp32_static+sentis_uint8,pt2,sentis_uint8,ok,,100,,,,,,,0.7,0.95,1.3304386138916016,0.72
+pytorch/resnet18/onnx_fp32,CPU,editor,pytorch,resnet18,onnx_fp32,onnx,fp32,ok,,100,,,,,,,0.72,1.0,2.47955322265625e-05,0.72
+pytorch/resnet18/onnx_fp32_dynamic,CPU,editor,pytorch,resnet18,onnx_fp32_dynamic,onnx,fp32,ok,,100,,,,,,,0.72,1.0,2.47955322265625e-05,0.72

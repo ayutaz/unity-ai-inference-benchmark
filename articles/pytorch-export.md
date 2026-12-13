@@ -23,6 +23,9 @@ ONNX エクスポートを挟まずに Unity へ持ち込めます。
 - 速度は ONNX と同じか遅いです。Core ATen への分解がそのまま Sentis のレイヤーになるため、LSTM は時間方向に展開され
   （765 レイヤー）、同じ重みの ONNX（10 レイヤー）より約 7 倍遅くなりました。インポートも ONNX より遅く、ResNet18 で約 6 倍かかりました。
 - FP16 / BF16 の `.pt2` はインポート時に float32 に戻されます。サイズも速度も FP32 と同じで、誤差だけが増えます。
+- 実画像 100 枚（Imagenette）では、FP32 の `.pt2` は動的形状の回避策を入れたものも含めて、全画像で PyTorch と同じクラスを返しました。
+  一方、読み込み後に Sentis の Uint8 で重みを量子化すると、MobileNetV3 の正解率が 0.70 から 0.01 に落ちました。
+  BN を畳み込んだ最初の Conv を、テンソル全体で 1 つのスケールで量子化していることが原因です。
 - GPU（GPUCompute）は、検証時に GPU の VRAM が枯渇していて Unity が実 GPU を使えなかったため未計測です（後述）。
 
 
@@ -135,7 +138,7 @@ public class MinimalInference : MonoBehaviour
 | 入力 | seed 42 の乱数（同じ `.npy` を PyTorch / ONNX Runtime / Unity で共有） |
 | 計測 | Unity Editor、CPU バックエンド。Warmup 20 回、100 回 × 独立試行 5 回（試行ごとに Worker を作り直す） |
 | 推論時間 | 入力を設定済みの Worker で `Schedule()` → 全出力を `DownloadToArray()` するまでの p50 |
-| 誤差 | PyTorch（FP32 eager）の出力との最大絶対誤差。分類モデルは Top-1 一致も見る（入力がノイズ 1 件なので参考値） |
+| 誤差 | PyTorch（FP32 eager）の出力との最大絶対誤差。分類モデルは実画像 100 枚での Top-1 も見る（結果9） |
 
 Unity 側はすべて CLI（`-batchmode -executeMethod`）で実行し、結果を JSON に書き出しています。手順はリポジトリの README にあります。
 
@@ -387,7 +390,7 @@ model = ModelLoader.Load(stream);
 | transformer | 0.29 MB / 3.1 ms | 0.16 MB / 3.6 ms / 8.6e-5 | 0.10 MB / 3.8 ms / 1.7e-3 |
 
 サイズはドキュメントどおり 1/2・1/4 になりますが、CPU では実行時に毎回 float32 へ戻す処理が入るので推論は遅くなりました。
-Uint8 はテンソル全体で 1 つのスケールを使う線形量子化なので、MobileNetV3 では出力が大きく崩れました。
+Uint8 では MobileNetV3 の出力が大きく崩れました。実画像では正解率が 1% まで落ちます（原因は結果9 で説明します）。
 
 注意: Sentis 2.6.1 では、`QuantizeWeights` した直後の `Model` をそのまま `Worker` に渡すと推論時に例外になりました
 （Float16 は `ModelStorage.GetTensor` で `KeyNotFoundException`、Uint8 は `DequantizeUint8.Execute` で `NullReferenceException`）。
@@ -441,6 +444,67 @@ ResNet18 のように畳み込みの計算が大半を占めるモデルでは 1
 
 出力の誤差は Editor と Player で一致しました。違いが出たのは、Sentis の Uint8 量子化を実行時にかけた 7 件だけです（差は最大 4.1e-5）。
 
+## 結果9: 実画像での Top-1
+
+ここまでの誤差は、乱数入力 1 件での比較でした。分類モデルの予測が実際に変わらないかを見るため、実画像でも確認しました。
+
+| 測定条件 | 内容 |
+|---|---|
+| 画像 | Imagenette（ImageNet の 10 クラスのサブセット、160 px 版）の val から各クラス 10 枚、計 100 枚（seed 42 で選択） |
+| 前処理 | torchvision の重みに付属する transforms（256 にリサイズ → 224 で中央を切り出し → ImageNet の平均・標準偏差で正規化） |
+| 実行 | 1 枚ずつ batch 1 で推論（Unity Editor と Player、CPU） |
+| 指標 | 正解ラベルとの Top-1 正解率、PyTorch（FP32 eager）との Top-1 一致数、logits の最大絶対誤差 |
+
+100 枚なので正解率は目安です。見たいのは、PyTorch と同じクラスを返すかどうかです。
+
+| model | variant | Top-1 正解率 | PyTorch との一致 | 最大絶対誤差 |
+|---|---|---|---|---|
+| resnet18 | PyTorch（参照） | 0.72 | - | - |
+| resnet18 | fp32_static | 0.72 | 100/100 | 2.5e-5 |
+| resnet18 | fp32_dynamic_nosym（回避策） | 0.72 | 100/100 | 2.7e-5 |
+| resnet18 | onnx_fp32 | 0.72 | 100/100 | 2.5e-5 |
+| resnet18 | fp16 | 0.72 | 100/100 | 2.9e-2 |
+| resnet18 | bf16 | 0.72 | 100/100 | 0.24 |
+| resnet18 | fp32_static + Sentis Float16 | 0.72 | 100/100 | 1.7e-2 |
+| resnet18 | fp32_static + Sentis Uint8 | 0.70 | 95/100 | 1.3 |
+| mobilenet_v3_small | PyTorch（参照） | 0.70 | - | - |
+| mobilenet_v3_small | fp32_static | 0.70 | 100/100 | 4.2e-5 |
+| mobilenet_v3_small | fp32_dynamic_nosym（回避策） | 0.70 | 100/100 | 4.3e-5 |
+| mobilenet_v3_small | onnx_fp32 | 0.70 | 100/100 | 5.8e-5 |
+| mobilenet_v3_small | fp16 | 0.70 | 100/100 | 0.19 |
+| mobilenet_v3_small | bf16 | 0.70 | 96/100 | 2.2 |
+| mobilenet_v3_small | fp32_static + Sentis Float16 | 0.70 | 100/100 | 0.28 |
+| mobilenet_v3_small | fp32_static + Sentis Uint8 | 0.01 | 1/100 | 24.4 |
+
+Editor と Player の結果は、全項目で一致しました。
+
+FP32 の `.pt2` は、動的形状の回避策を入れたものも含めて、100 枚すべてで PyTorch と同じクラスを返しました。
+FP16 / BF16 の `.pt2` も予測はほぼ変わりません（BF16 の MobileNetV3 だけ 4 枚で変わりました）。
+
+崩れたのは、Sentis の Uint8 で量子化した MobileNetV3 です。正解率が 0.70 から 0.01 になりました。
+乱数入力では「誤差が大きい」としか分かりませんでしたが、実画像で見るとほぼすべての画像で予測が変わっていました。
+
+### Uint8 で MobileNetV3 が崩れる理由
+
+Sentis 2.6.1 のソース（`QuantizeConstantsPass.cs`）を見ると、Uint8 は Conv / Dense / MatMul / Gather の定数入力（重みと bias）を、
+テンソル全体の最小値・最大値から決めた 1 つのスケールで量子化しています（per-tensor の非対称量子化）。
+また、インポートしたグラフには BatchNormalization 層がありません。BN は直前の Conv に畳み込まれています。
+
+この 2 つを PyTorch で再現したところ（`python/pytorch/sentis_uint8.py`）、Sentis と同じ結果になりました。
+
+| model | 条件 | Top-1 正解率 | PyTorch との一致 |
+|---|---|---|---|
+| resnet18 | BN を畳み込み + per-tensor の uint8（Sentis と同じ） | 0.70 | 95/100 |
+| mobilenet_v3_small | BN を畳み込み + per-tensor の uint8（Sentis と同じ） | 0.01 | 1/100 |
+| mobilenet_v3_small | 最初の Conv（`features.0.0`）だけ per-tensor の uint8 | 0.02 | 1/100 |
+| mobilenet_v3_small | 重みを出力チャネルごとのスケールで uint8（per-channel） | 0.64 | 85/100 |
+
+最初の Conv 1 層だけで崩れます。この層は BN を畳み込むと一部の出力チャネルの重みが大きくなり、
+チャネルごとの最大絶対値は中央値 0.19 に対して最大 17.5 でした。テンソル全体で 1 つのスケール（1 段あたり約 0.07 以上）にすると、
+ほかのチャネルの重みがほとんど 0 に丸められてしまいます。ResNet18 の最初の Conv は中央値 0.058・最大 0.39 と差が小さく、崩れませんでした。
+
+Sentis の Uint8 量子化には per-channel の設定がありません。BN を含む MobileNet 系のモデルでは、Float16 を使うのが無難です。
+
 ## GPU（GPUCompute）について
 
 今回の検証時は、別のプロセスが GPU の VRAM をほぼ使い切っていて（16,194 / 16,376 MiB）、D3D11 / D3D12 の
@@ -461,6 +525,7 @@ GPUCompute を実行せず「未計測」として記録しているので、本
 - 動的 batch / 系列長が必要 → `.pt2` なら、`sym_size` と `_operator.*` がグラフに出ない書き方に置き換える
   （`torch.export` 後の `ep.graph` を見れば、Unity に入れる前に確認できる）。置き換えが難しければ ONNX
 - LSTM / GRU など、ONNX で専用演算になるモデル → ONNX の方が速い
+- サイズを減らしたい → 読み込み後に Sentis の Float16 で量子化する。Uint8 はモデルによって予測が崩れるので、実データで Top-1 を確かめてから使う
 
 ## 参考
 
@@ -468,6 +533,7 @@ GPUCompute を実行せず「未計測」として記録しているので、本
 * [Export and convert a file to PyTorch（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/export-convert-torch.html)
 * [Supported PyTorch operators（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/supported-torch-export-operators.html)
 * [torch.export](https://docs.pytorch.org/docs/stable/export.html)
+* [Imagenette（fast.ai）](https://github.com/fastai/imagenette)
 * [Core ATen IR](https://docs.pytorch.org/docs/stable/torch.compiler_ir.html)
 * [検証リポジトリ](https://github.com/ayutaz/unity-ai-inference-benchmark)
 

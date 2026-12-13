@@ -32,6 +32,12 @@ namespace UAIB
             var registry = Resources.Load<ModelRegistry>(ModelRegistry.ResourcePath);
             var manifest = BenchManifest.Load();
             var assets = registry != null ? registry.items.ToDictionary(i => i.id, i => i.asset) : new Dictionary<string, ModelAsset>();
+            if (args.Has("uaibEval"))
+            {
+                yield return RunEval(manifest, assets, args, outPath, backends);
+                Application.Quit(0);
+                yield break;
+            }
             var outputsDir = Path.Combine(Path.GetDirectoryName(outPath) ?? ".", Path.GetFileNameWithoutExtension(outPath) + "_outputs");
             var entries = BenchManifest.Filter(manifest.entries, args.Get("uaibFilter", "")).ToList();
             Debug.Log($"[UAIB] player benchmark: {entries.Count} entries, backends={string.Join(",", backends)}");
@@ -70,6 +76,38 @@ namespace UAIB
             File.WriteAllText(outPath, JsonUtility.ToJson(report, true));
             Debug.Log($"[UAIB] wrote {outPath} in {report.totalSeconds:F1}s");
             Application.Quit(0);
+        }
+
+        /// <summary>Real-image evaluation (-uaibEval): every entry with an eval_set, see EvalRunner.</summary>
+        static IEnumerator RunEval(ManifestRoot manifest, Dictionary<string, ModelAsset> assets, CliArgs args, string outPath, BackendType[] backends)
+        {
+            var sw = Stopwatch.StartNew();
+            var report = new EvalReport { environment = EnvironmentInfo.Capture("player") };
+            var outputsDir = EvalRunner.OutputsDir(outPath);
+            var entries = BenchManifest.Filter(manifest.entries, args.Get("uaibFilter", ""))
+                .Where(e => e.export_ok && e.eval_set != null && e.eval_set.IsSet).ToList();
+            Debug.Log($"[UAIB] player eval: {entries.Count} entries");
+            foreach (var e in entries)
+            {
+                if (!assets.TryGetValue(e.id, out var asset) || asset == null)
+                {
+                    report.runs.Add(new EvalRun { id = e.id, backend = "", error = "not imported (not in registry)" });
+                    continue;
+                }
+                var mr = ModelSuite.NewReport(e);
+                ModelSuite.FillLoad(mr, asset, new BenchmarkConfig { loadTrials = 1 }, out var model, e.sentis_quantize);
+                foreach (var b in backends)
+                {
+                    var run = mr.loadOk ? EvalRunner.Run(e, model, b, BenchManifest.DataRoot, outputsDir)
+                                        : new EvalRun { id = e.id, backend = b.ToString(), error = mr.loadError };
+                    report.runs.Add(run);
+                    Debug.Log($"  {e.id} {b}: ok={run.ok} {run.seconds:F1}s {run.error}");
+                }
+                EvalRunner.Write(report, outPath, sw);
+                yield return null;
+            }
+            EvalRunner.Write(report, outPath, sw);
+            Debug.Log($"[UAIB] wrote {outPath} ({report.runs.Count} runs)");
         }
 
         public static BenchmarkConfig ConfigFromArgs(CliArgs a) => new()

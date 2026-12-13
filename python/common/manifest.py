@@ -48,6 +48,9 @@ class ModelEntry:
     tags: list[str] = field(default_factory=list)
     # "" | "Float16" | "Uint8": Unity applies ModelQuantizer.QuantizeWeights after ModelLoader.Load (weight-only)
     sentis_quantize: str = ""
+    # real-image evaluation (common.realimages): {"tag", "count", "input": TensorSpec-like dict with shape [N, ...],
+    # "labels_file", "references": {runtime: file with outputs [N, ...]}}; empty when not evaluated
+    eval_set: dict = field(default_factory=dict)
 
     def to_json(self) -> dict:
         d = asdict(self)
@@ -55,6 +58,8 @@ class ModelEntry:
         for s in d["extra_input_sets"]:
             if isinstance(s.get("references"), dict):
                 s["references"] = [{"runtime": k, "files": v} for k, v in s["references"].items()]
+        if isinstance(d["eval_set"].get("references"), dict):  # JsonUtility (Unity) cannot read dictionaries
+            d["eval_set"]["references"] = [{"runtime": k, "files": [v]} for k, v in d["eval_set"]["references"].items()]
         return d
 
     @classmethod
@@ -66,6 +71,9 @@ class ModelEntry:
         for s in d.get("extra_input_sets", []):
             if isinstance(s.get("references"), list):
                 s["references"] = {r["runtime"]: r["files"] for r in s["references"]}
+        ev = d.get("eval_set") or {}
+        if isinstance(ev.get("references"), list):
+            d["eval_set"] = dict(ev, references={r["runtime"]: r["files"][0] for r in ev["references"]})
         known = cls.__dataclass_fields__.keys()
         return cls(**{k: v for k, v in d.items() if k in known})
 

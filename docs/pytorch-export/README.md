@@ -108,3 +108,17 @@ LSTM の系列長は、時刻のループが展開されて定数に特殊化さ
 - LSTM は Core ATen 分解で時間方向に展開される（765 レイヤー）。そのため ONNX（10 レイヤー）の約 7 倍遅い（14.4 ms 対 2.0 ms）。
 - `.pt2` のインポートは ONNX より遅い（ResNet18 で 7.4 s 対 1.2 s）。
 - GPUCompute は未計測（`docs/plan.md` の「環境起因の未完了項目」）。
+
+## 実画像での Top-1（Imagenette val 100 枚、Editor / Player とも同じ結果）
+
+手順は `common.realimages`（README の「4. 実画像での Top-1」）。集計は `results/summary/eval_realimages_{editor,player}.md`。
+
+| model | 参照（PyTorch）の正解率 | fp32_static / fp32_dynamic_nosym / onnx_fp32 | fp16 | bf16 | + Sentis Float16 | + Sentis Uint8 |
+|---|---|---|---|---|---|---|
+| resnet18 | 0.72 | 0.72（一致 100/100） | 0.72（100/100） | 0.72（100/100） | 0.72（100/100） | 0.70（95/100） |
+| mobilenet_v3_small | 0.70 | 0.70（一致 100/100） | 0.70（100/100） | 0.70（96/100） | 0.70（100/100） | 0.01（1/100） |
+
+Sentis の Uint8（`QuantizeConstantsPass.cs`）は重みと bias をテンソル単位の非対称 uint8 で量子化する。BN は Conv に畳み込み済み
+（インポート後のグラフに BatchNormalization がない）。`pytorch.sentis_uint8` で同じ処理を再現すると Sentis と同じ値になり、
+MobileNetV3 は最初の Conv（`features.0.0`、畳み込み後のチャネル別最大 |w| が中央値 0.19・最大 17.5）だけで 0.02 まで落ちる。
+per-channel にすると 0.64（85/100）。

@@ -112,6 +112,8 @@ results/  raw(JSON) → 集計(CSV/MD) → グラフ(PNG)
 - [x] A3. DRQ のしきい値: SavedModel 経路で 1024 要素以上が INT8（実測、回帰テストあり）
 - [x] A4. MobileNetV3 INT8 の `MUL` NRE: SE の hard-sigmoid（float 扱いの活性値 × Int 扱いの int8 定数）で `Mul.InferPartial` が null を受け取る
 - [x] A5. 記事をブログの書き方に合わせて整理
+- [x] A6. 実画像（Imagenette val 100 枚）で Top-1 を評価（`common.realimages`、`scripts/unity.py eval`、Editor / Player）。Sentis Uint8 の崩れを `pytorch.sentis_uint8` で再現
+- [x] A7. Dependabot の PR 3 件（setup-uv 7 / checkout 7 / upload-artifact 7）をマージ
 
 ### 環境起因の未完了項目
 

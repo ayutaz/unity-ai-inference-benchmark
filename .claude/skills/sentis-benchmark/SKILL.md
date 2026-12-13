@@ -65,6 +65,19 @@ uv run python -m common.analyze   # results/summary/{models,runs}_<label>.csv, r
 `report_<label>.md` にトラック別の表（インポート成否・CPU/GPU 時間・誤差）と失敗一覧（エラーメッセージ + Sentis 内の
 スタック先頭）が出る。記事や docs の数値はここから転記する（手で計算した値を書かない）。
 
+## 4. 実画像での Top-1（Imagenette）
+
+```bash
+uv run python -m common.realimages            # 画像取得（.cache/、コミットしない）→ 入力・参照出力 → manifest に eval_set
+uv run python scripts/unity.py eval           # Editor → results/tmp/eval_editor.json + _outputs/
+uv run python scripts/unity.py build && uv run python scripts/unity.py eval --player
+uv run python -m common.realimages --score results/tmp/eval_editor.json results/tmp/eval_player.json
+```
+
+- 対象は学習済みの画像分類（pytorch: resnet18 / mobilenet_v3_small、litert: mobilenet_v2 / mobilenet_v3_small / efficientnet_lite0）の float 入力エントリ。
+- Unity は 1 枚ずつ batch 1 で推論し、出力を npy に書くだけ。採点（正解率・参照との Top-1 一致・最大誤差）は Python。
+- `*.generate` を実行し直すと `eval_set` が消えるので `common.realimages` も再実行する。Player は manifest とデータをビルド時に取り込むので再ビルドが必要。
+
 ## モデルを追加するとき
 
 - PyTorch: `python/pytorch/models.py` の `ZOO` に `ModelSpec` を追加（入力 shape・名前・task）。op 単体の検証は `probes.py` に raw / workaround の対で追加し、`python/tests/test_pytorch_export.py` が自動で検証する。
@@ -89,3 +102,4 @@ uv run python -m common.analyze   # results/summary/{models,runs}_<label>.csv, r
   （重み定数など）が黙って出力される。`docs/litert/README.md` 参照。
 - LiteRT: `QUANTIZE` 未対応（int8_float_io はインポート失敗）。INT8 重みの `FULLY_CONNECTED` は
   「not supported with type Int」でインポート失敗。MobileNetV3 の INT8 モデルは最初の `MUL`（SE の hard-sigmoid: float 扱いの活性値 × Int 扱いの int8 定数）で `Mul.InferPartial` が NRE。DRQ の Conv は `Conv.Execute` の `as Tensor<float>` が null で NRE。DRQ は 1024 要素以上の重みだけ INT8（SavedModel 経路）。
+- `ModelQuantizer` Uint8: Conv / Dense / MatMul / Gather の定数（重みと bias）をテンソル単位の非対称 uint8 で量子化（`QuantizeConstantsPass.cs`）。BN は Conv に畳み込み済みなので、MobileNet 系は最初の Conv で外れ値チャネルが出て実画像の Top-1 が 0.01 以下になる（`pytorch.sentis_uint8` で再現）。乱数入力の誤差だけでは気づきにくい。

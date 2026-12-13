@@ -82,6 +82,56 @@ namespace UAIB.Editor
             File.WriteAllText(path, JsonUtility.ToJson(report, true));
         }
 
+        /// <summary>
+        /// Real-image evaluation of every entry with an eval_set:
+        ///   -executeMethod UAIB.Editor.BenchmarkCli.RunEval [-uaibOut results/tmp/eval_editor.json] [-uaibFilter ...] [-uaibBackends CPU]
+        /// </summary>
+        public static void RunEval()
+        {
+            var code = 0;
+            try { RunEvalInternal(CliArgs.FromEnvironment()); }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                code = 1;
+            }
+            if (Application.isBatchMode) EditorApplication.Exit(code);
+        }
+
+        public static EvalReport RunEvalInternal(CliArgs args)
+        {
+            var backends = PlayerBenchmark.ParseBackends(args.Get("uaibBackends", "CPU"));
+            var outPath = Path.GetFullPath(Path.Combine(RepoRoot, args.Get("uaibOut", "results/tmp/eval_editor.json")));
+            var outputsDir = EvalRunner.OutputsDir(outPath);
+            var sw = Stopwatch.StartNew();
+            var entries = BenchManifest.Filter(BenchManifest.Load().entries, args.Get("uaibFilter", ""))
+                .Where(e => e.export_ok && e.eval_set != null && e.eval_set.IsSet).ToList();
+            var report = new EvalReport { environment = EnvironmentInfo.Capture("editor") };
+            Debug.Log($"[UAIB] editor eval: {entries.Count} entries, backends={string.Join(",", backends)}");
+            foreach (var e in entries)
+            {
+                var asset = ImportBenchmark.LoadAsset(e);
+                if (asset == null)
+                {
+                    report.runs.Add(new EvalRun { id = e.id, backend = "", error = "no ModelAsset (import failed)" });
+                    continue;
+                }
+                var mr = ModelSuite.NewReport(e);
+                ModelSuite.FillLoad(mr, asset, new BenchmarkConfig { loadTrials = 1 }, out var model, e.sentis_quantize);
+                foreach (var b in backends)
+                {
+                    var run = mr.loadOk ? EvalRunner.Run(e, model, b, BenchManifest.DataRoot, outputsDir)
+                                        : new EvalRun { id = e.id, backend = b.ToString(), error = mr.loadError };
+                    report.runs.Add(run);
+                    Debug.Log($"  {e.id} {b}: ok={run.ok} {run.seconds:F1}s {run.error}");
+                }
+                EvalRunner.Write(report, outPath, sw);
+            }
+            EvalRunner.Write(report, outPath, sw);
+            Debug.Log($"[UAIB] wrote {outPath} ({report.runs.Count} runs, {sw.Elapsed.TotalSeconds:F1}s)");
+            return report;
+        }
+
         /// <summary>Import every model once (no timing) and write the Player registry.</summary>
         public static void ImportAllAndBuildRegistry()
         {

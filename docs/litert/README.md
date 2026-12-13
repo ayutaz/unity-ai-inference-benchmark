@@ -65,3 +65,16 @@ Sentis の `LiteRTModelConverter` は
 - 大きいモデルでは tf2onnx 経由の ONNX より速い。MobileNetV3 は 8.7 ms 対 15.5 ms で、
   `HardSwish` が 1 レイヤーのまま残る（120 レイヤー対 205 レイヤー）。
 - GPUCompute は未計測（`docs/plan.md` の「環境起因の未完了項目」）。
+
+## 実画像での Top-1（Imagenette val 100 枚、Editor / Player とも同じ結果）
+
+手順は `common.realimages`（README の「4. 実画像での Top-1」）。集計は `results/summary/eval_realimages_{editor,player}.md`。
+
+| model | 参照（Keras）の正解率 | fp32 / fp16 / onnx_fp32 | + Sentis Float16 | + Sentis Uint8 | dynamic_range / int8_float_io（LiteRT ネイティブ） |
+|---|---|---|---|---|---|
+| mobilenet_v2 | 0.72 | 0.72（Keras と一致 100/100） | 0.72（100/100） | 0.01（1/100） | 0.70 / 0.70（Sentis では動かない） |
+| mobilenet_v3_small | 0.74 | 0.74（100/100） | 0.74（100/100） | 0.00（0/100） | 0.70 / 0.28（Sentis では動かない） |
+
+efficientnet_lite0 はランダム初期化のため正解率なし。Keras との一致は fp32 100/100、fp16 98/100、Sentis Uint8 83/100。
+int8_float_io の校正は乱数入力。実画像（train 100 枚）で校正し直すと MobileNetV3 は 0.25 → 0.56（XNNPACK なしの組み込みカーネルで比較、
+`scripts/experiments/int8_real_calibration.py`）。

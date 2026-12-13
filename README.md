@@ -28,6 +28,7 @@ Unity 6.7 + **Sentis 2.6.1**（`com.unity.ai.inference`）で、ONNX を経由�
 | `.tflite` 複数シグネチャ | 2 つ目以降のシグネチャを選ぶと、警告だけで誤った出力（重み定数）が返る |
 | Standalone Player（IL2CPP） | Editor（Mono）の約半分の時間（全 115 件の中央値）。誤差は Editor と一致し、形式間の速さの関係も同じ |
 | Sentis 側の量子化（`ModelQuantizer`） | サイズは 1/2・1/4 になるが、CPU では遅くなる。保存して読み直さないと推論で例外になる |
+| 実画像での Top-1（Imagenette 100 枚） | FP32 / FP16 / BF16 の `.pt2`、FP32 / FP16 の `.tflite`、ONNX、動的形状の回避策は参照（PyTorch / Keras）とほぼ同じ予測（一致 96〜100/100）。Sentis の Uint8 重み量子化は MobileNet 系で正解率 0.01 以下に崩れる（BN を畳み込んだ Conv を per-tensor で量子化するため）。Editor と Player で同じ結果 |
 
 ### 今回計測していないもの
 
@@ -94,6 +95,7 @@ uv run python scripts/unity.py test playmode     # PlayMode テスト（GPU タ�
 uv run python scripts/unity.py bench             # インポート計測 + Editor ベンチマーク → results/raw/
 uv run python scripts/unity.py build             # Standalone Player（IL2CPP）
 uv run python scripts/unity.py player            # Player ベンチマーク → results/raw/
+uv run python scripts/unity.py eval [--player]   # 実画像評価（下記）→ results/tmp/eval_*.json
 ```
 
 `--filter litert/mobilenet` のように ID の部分文字列で対象を絞れます。`-nographics` は付けません
@@ -106,6 +108,18 @@ Microsoft Basic Render Driver で起動し、GPUCompute の計測は `skipped` �
 ```bash
 uv run python -m common.analyze        # results/summary/*.csv, summary.json, results/figures/*.png
 ```
+
+### 4. 実画像での Top-1（任意）
+
+```bash
+uv run python -m common.realimages     # Imagenette をダウンロードし、入力・参照出力を作って manifest に eval_set を追加
+uv run python scripts/unity.py eval    # Editor（--player で Player。Player は eval_set 追加後にビルドし直す）
+uv run python -m common.realimages --score results/tmp/eval_editor.json results/tmp/eval_player.json
+uv run python -m pytorch.sentis_uint8  # Sentis の Uint8 量子化を PyTorch で再現
+```
+
+画像は `.cache/imagenette/` に置き、コミットしません（集計値の `results/summary/eval_realimages_*.md` だけを置いています）。
+`pytorch.generate` / `litert.generate` を実行し直すと `eval_set` は消えるので、`common.realimages` も実行し直してください。
 
 ## 計測の要点
 

@@ -4,6 +4,7 @@ uv run python scripts/unity.py test editmode|playmode
 uv run python scripts/unity.py bench  [--filter pytorch/] [--backends CPU,GPUCompute] [--iters 100] [--trials 5] [--out results/raw/x.json]
 uv run python scripts/unity.py build  [--scripting IL2CPP|Mono] [--filter ...]
 uv run python scripts/unity.py player [--filter ...] [--out results/raw/unity_player_x.json]
+uv run python scripts/unity.py eval   [--player] [--filter ...] [--backends CPU]   (real images, see common.realimages)
 """
 
 from __future__ import annotations
@@ -117,6 +118,23 @@ def cmd_player(a) -> int:
     return code if out.exists() else (code or 1)
 
 
+def cmd_eval(a) -> int:
+    label = "player" if a.player else "editor"
+    out = Path(a.out or paths.RESULTS / "tmp" / f"eval_{label}.json").resolve()
+    log = LOGS / f"eval_{label}.log"
+    extra = ["-uaibOut", str(out), "-uaibBackends", a.backends] + (["-uaibFilter", a.filter] if a.filter else [])
+    t0 = time.time()
+    if a.player:
+        cmd = [str(PLAYER_EXE), "-logFile", str(log), "-screen-fullscreen", "0", "-screen-width", "640",
+               "-screen-height", "360", "-uaibEval", *extra]  # fmt: skip
+        code = subprocess.run(cmd, check=False).returncode
+    else:
+        code = unity_cli.run_editor(PROJECT, ["-executeMethod", "UAIB.Editor.BenchmarkCli.RunEval", *extra], log)
+    _report_log(log)
+    print(f"[unity] eval exit={code} in {time.time() - t0:.0f}s -> {out} (exists={out.exists()})")
+    return code if out.exists() else (code or 1)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -132,11 +150,16 @@ def main(argv=None) -> int:
         b.add_argument("--trials", type=int, default=5)
         b.add_argument("--import-trials", type=int, default=5)
         b.add_argument("--out")
+    ev = sub.add_parser("eval")
+    ev.add_argument("--player", action="store_true")
+    ev.add_argument("--filter")
+    ev.add_argument("--backends", default="CPU")
+    ev.add_argument("--out")
     bl = sub.add_parser("build")
     bl.add_argument("--scripting", default="IL2CPP")
     bl.add_argument("--filter")
     a = ap.parse_args(argv)
-    return {"test": cmd_test, "bench": cmd_bench, "build": cmd_build, "player": cmd_player}[a.cmd](a)
+    return {"test": cmd_test, "bench": cmd_bench, "build": cmd_build, "player": cmd_player, "eval": cmd_eval}[a.cmd](a)
 
 
 if __name__ == "__main__":

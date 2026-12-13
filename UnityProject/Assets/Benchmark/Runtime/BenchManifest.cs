@@ -32,6 +32,19 @@ namespace UAIB
         public List<ReferenceJson> references = new();
     }
 
+    /// <summary>Real-image evaluation set (python common.realimages): input [N, ...], one reference file [N, ...] per runtime.</summary>
+    [Serializable]
+    public class EvalSetJson
+    {
+        public string tag;
+        public int count;
+        public TensorSpecJson input;
+        public string labels_file;
+        public List<ReferenceJson> references = new();
+
+        public bool IsSet => count > 0 && input != null && !string.IsNullOrEmpty(input.file);
+    }
+
     [Serializable]
     public class EntryJson
     {
@@ -49,6 +62,7 @@ namespace UAIB
         public string[] source_ops = Array.Empty<string>();
         public string[] tags = Array.Empty<string>();
         public string sentis_quantize;
+        public EvalSetJson eval_set;
 
         public string[] ReferenceFiles(string runtime) => references.FirstOrDefault(r => r.runtime == runtime)?.files;
     }

@@ -20,6 +20,8 @@ Unity の推論エンジン Sentis（`com.unity.ai.inference`）は、2.4 から
 - 量子化モデル（Dynamic Range / Full INT8）は、ほぼすべて動きません。`QUANTIZE` が未対応、INT8 の重みを持つ
   `FULLY_CONNECTED` / `CONV_2D` が扱えない、のどちらかで失敗しました。FP16 も重みは float32 に戻されるので、軽くも速くもなりません。
 - 複数シグネチャの `.tflite` は、2 つ目以降のシグネチャを選ぶと間違った出力が返ります（警告のみ）。
+- 実画像 100 枚（Imagenette）では、FP32 / FP16 の `.tflite` は全画像で Keras と同じクラスを返しました。量子化の代わりに
+  Sentis の Uint8 で重みを量子化すると、MobileNetV2 / V3 の正解率は 1% 以下まで落ちました。乱数入力の誤差（0.1〜0.2）からは見えなかった問題です。
 - GPU（GPUCompute）は、検証時に GPU の VRAM が枯渇していて Unity が実 GPU を使えなかったため未計測です（後述）。
 
 
@@ -181,6 +183,7 @@ FP16 の `.tflite` は、Keras（FP32）とは重みの丸め分だけずれま�
 
 MobileNetV3 の FP16 は Top-1 が Keras と一致しませんでした。入力がノイズ 1 件で、Keras の出力（softmax）の 1 位と 2 位の差が
 3.1e-3 しかないためです。FP16 の誤差（2.5e-3）で順位が入れ替わりました。LiteRT の FP16 実行とは Top-1 も一致しています。
+実画像 100 枚では、MobileNetV3 の FP16 も全画像で Keras と同じクラスを返しました（結果9）。
 
 ![LiteRT: 最大絶対誤差](../results/figures/error_litert_editor.png)
 
@@ -253,6 +256,9 @@ Sentis のドキュメントには「シグネチャに対応」とあります�
 誤差は Keras（FP32）との最大絶対誤差です。サイズは 1/2・1/4 になり、ビルドサイズやメモリを減らす目的には使えます。
 ただし CPU では、実行のたびに重みを float32 へ戻す処理が入るため（レイヤー数が約 2 倍になる）、推論は 2〜6 割遅くなりました。
 
+なお、Uint8 の誤差は 0.1〜0.2（softmax の確率の差）で、この表だけ見ると使えそうに見えます。
+しかし実画像で確かめると、MobileNetV2 / V3 はほぼすべての画像で予測が変わっていました（結果9）。
+
 なお、LiteRT ネイティブ（ai-edge-litert）とは出力の一致だけを比べ、推論時間は計測していません。本記事の推論時間はすべて Unity（Sentis）上の値で、比較は Sentis 内での `.tflite` と `.onnx` の比較です。
 
 ## 結果7: 初回推論・GC・メモリ
@@ -294,6 +300,57 @@ C# 側の処理（Mono）が重く出ていると考えられるので、実機�
 
 出力の誤差は Editor と Player で一致しました。違いが出たのは、Sentis の Uint8 量子化を実行時にかけた件だけです（差は最大 4.1e-5）。
 
+## 結果9: 実画像での Top-1
+
+ここまでの誤差は、乱数入力 1 件での比較でした。分類モデルの予測が実際に変わらないかを見るため、実画像でも確認しました。
+
+| 測定条件 | 内容 |
+|---|---|
+| 画像 | Imagenette（ImageNet の 10 クラスのサブセット、160 px 版）の val から各クラス 10 枚、計 100 枚（seed 42 で選択） |
+| 前処理 | 中央を正方形に切り出し → 224 にリサイズ（bilinear）→ [-1, 1] にスケール（MobileNet の前処理） |
+| 実行 | 1 枚ずつ batch 1 で推論（Unity Editor と Player、CPU） |
+| 指標 | 正解ラベルとの Top-1 正解率、Keras（FP32）・LiteRT ネイティブとの Top-1 一致数 |
+
+100 枚なので正解率は目安です。見たいのは、Keras や LiteRT と同じクラスを返すかどうかです。
+
+| model | variant | Top-1 正解率 | Keras との一致 | LiteRT との一致 |
+|---|---|---|---|---|
+| mobilenet_v2 | Keras（参照） | 0.72 | - | - |
+| mobilenet_v2 | fp32 | 0.72 | 100/100 | 100/100 |
+| mobilenet_v2 | fp16 | 0.72 | 100/100 | 100/100 |
+| mobilenet_v2 | onnx_fp32 | 0.72 | 100/100 | - |
+| mobilenet_v2 | fp32 + Sentis Float16 | 0.72 | 100/100 | 100/100 |
+| mobilenet_v2 | fp32 + Sentis Uint8 | 0.01 | 1/100 | 1/100 |
+| mobilenet_v3_small | Keras（参照） | 0.74 | - | - |
+| mobilenet_v3_small | fp32 | 0.74 | 100/100 | 100/100 |
+| mobilenet_v3_small | fp16 | 0.74 | 100/100 | 100/100 |
+| mobilenet_v3_small | onnx_fp32 | 0.74 | 100/100 | - |
+| mobilenet_v3_small | fp32 + Sentis Float16 | 0.74 | 100/100 | 100/100 |
+| mobilenet_v3_small | fp32 + Sentis Uint8 | 0.00 | 0/100 | 0/100 |
+
+Sentis 側の量子化の「LiteRT との一致」は、FP32 の `.tflite` を LiteRT で実行した結果との比較です。Editor と Player の結果は、全項目で一致しました。
+
+FP32 / FP16 の `.tflite` と ONNX は、100 枚すべてで Keras と同じクラスを返しました。
+ランダム初期化の EfficientNet-Lite0 は正解率を出せませんが、Keras との一致は FP32 が 100/100、FP16 が 98/100、Sentis の Uint8 が 83/100 でした。
+
+Sentis の Uint8 量子化をかけた MobileNetV2 / V3 は、正解率が 0.01 以下になりました。
+Sentis 2.6.1 の Uint8 は、重みと bias をテンソル全体で 1 つのスケールで量子化します（`QuantizeConstantsPass.cs`）。
+BN を畳み込んだ Conv では出力チャネルごとに重みの大きさが大きく違うので、小さいチャネルの重みがほとんど 0 に丸められます。
+PyTorch の MobileNetV3 で同じ量子化を再現すると、最初の Conv 1 層だけで正解率が 0.02 まで落ちました（詳細は PyTorch 編の記事に書きました）。
+
+参考として、量子化した `.tflite`（Sentis では動かないもの）を LiteRT ネイティブで実行したときの正解率も載せておきます。
+
+| model | dynamic_range（LiteRT） | int8_float_io（LiteRT） |
+|---|---|---|
+| mobilenet_v2 | 0.70 | 0.70 |
+| mobilenet_v3_small | 0.70 | 0.28 |
+
+MobileNetV3 の INT8 は、LiteRT 自体の実行でも正解率が大きく下がりました。今回はキャリブレーションに乱数入力を使っています。
+そこで Imagenette の train 画像 100 枚（評価用の val とは別）で校正し直したところ、正解率は 0.25 から 0.56 に上がりました。
+それでも FP32 の 0.74 には届きません（MobileNetV2 は乱数で校正しても実画像で校正しても 0.69 で、ほぼ下がりませんでした）。
+なお、実画像で校正した MobileNetV3 は LiteRT の XNNPACK デリゲートで準備に失敗したので、この比較だけはデリゲートを使わない組み込みカーネルで揃えています。
+そのため、上の表の値（XNNPACK 使用）とは少し違います（`scripts/experiments/int8_real_calibration.py`）。
+
 ## GPU（GPUCompute）について
 
 今回の検証時は、別のプロセスが GPU の VRAM をほぼ使い切っていて（16,194 / 16,376 MiB）、D3D11 / D3D12 の
@@ -310,7 +367,8 @@ LiteRT と 1e-5 以下で一致し、tf2onnx 経由より速いケースもあ�
 そのまま持ち込むことはできないので、次の使い分けになります。
 
 - FP32（または FP16）の `.tflite` を用意してインポートする
-- サイズを減らしたい場合は、読み込み後に Sentis の `ModelQuantizer` で重みを量子化する（速度は上がらない）
+- サイズを減らしたい場合は、読み込み後に Sentis の `ModelQuantizer` の Float16 で重みを量子化する（速度は上がらない）。
+  Uint8 は MobileNet 系で予測が崩れたので、使う場合は実データで Top-1 を確かめる
 - シグネチャが複数あるモデルは、シグネチャごとに別ファイルへ変換する
 
 ## 参考
@@ -323,4 +381,4 @@ LiteRT と 1e-5 以下で一致し、tf2onnx 経由より速いケースもあ�
 * [LiteRT 量子化（Post-training quantization）](https://ai.google.dev/edge/litert/models/post_training_quantization)
 * [LiteRT シグネチャ](https://ai.google.dev/edge/litert/models/signatures)
 * [検証リポジトリ](https://github.com/ayutaz/unity-ai-inference-benchmark)
-
+* [Imagenette（fast.ai）](https://github.com/fastai/imagenette)
