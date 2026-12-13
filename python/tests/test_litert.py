@@ -133,3 +133,18 @@ def test_dynamic_range_quantizes_weights_from_1024_elements(units, expect_int8):
     it = Interpreter(model_content=convert.convert(model, _Spec(), "dynamic_range").content)
     kernel = [t for t in it.get_tensor_details() if len(t["shape"]) == 2 and int(np.prod(t["shape"])) == i * o]
     assert [np.dtype(t["dtype"]) == np.int8 for t in kernel] == [expect_int8]
+
+
+def test_saved_model_cache_keeps_the_model_alive():
+    # The cache used to be keyed by id(model) alone: once a model was garbage-collected, a new model could reuse its
+    # id and silently get the old SavedModel (seen on CI as a 31x33 kernel inside the 32x32 model). Holding a
+    # reference to the model makes id reuse impossible while the entry exists.
+    import keras
+
+    class _Spec:
+        name, input_shape, input_name = "cache_probe", (4,), "input"
+
+    m = keras.Sequential([keras.Input((4,)), keras.layers.Dense(3)])
+    d = convert.saved_model_dir(m, _Spec())
+    assert any(entry[0] is m for entry in convert._SAVED.values())
+    assert convert.saved_model_dir(m, _Spec()) == d

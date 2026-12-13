@@ -45,13 +45,15 @@ def representative_dataset(spec, n: int = 100):
     return gen
 
 
-_SAVED: dict[int, str] = {}
+# id(model) -> (model, SavedModel dir). The model is kept referenced so that its id cannot be reused by another
+# model after garbage collection (which would silently return a stale SavedModel).
+_SAVED: dict[int, tuple[object, str]] = {}
 
 
 def saved_model_dir(model, spec) -> str:
     """Keras 3 recommended path: model.export() -> TF SavedModel (cached per model instance)."""
     key = id(model)
-    if key not in _SAVED:
+    if key not in _SAVED or _SAVED[key][0] is not model:
         d = tempfile.mkdtemp(prefix=f"uaib_{spec.name}_")
         model.export(
             d,
@@ -59,8 +61,8 @@ def saved_model_dir(model, spec) -> str:
             verbose=False,
             input_signature=[tf.TensorSpec((1, *spec.input_shape), tf.float32, name=spec.input_name)],
         )
-        _SAVED[key] = d
-    return _SAVED[key]
+        _SAVED[key] = (model, d)
+    return _SAVED[key][1]
 
 
 def _converter(model, spec):
