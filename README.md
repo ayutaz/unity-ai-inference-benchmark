@@ -1,1 +1,98 @@
 # unity-ai-inference-benchmark
+
+Unity 6.7 + **Sentis 2.6.1**（`com.unity.ai.inference`）で、ONNX を経由せずに
+
+- PyTorch の **`torch.export` → `.pt2`**
+- **LiteRT（TensorFlow Lite）の `.tflite`**（FP32 / FP16 / Dynamic Range / Full INT8）
+
+を直接インポートして推論できるかを検証し、**同じモデル・同じ重み・同じ入力の ONNX** と比較するベンチマーク基盤です。
+
+- 調査（一次情報）: [`docs/research.md`](docs/research.md)
+- 要件・計画・タスク: [`docs/plan.md`](docs/plan.md)
+- 結果: [`docs/pytorch-export/`](docs/pytorch-export/README.md)、[`docs/litert/`](docs/litert/README.md)、[`results/`](results/)
+- 記事: [`articles/pytorch-export.md`](articles/pytorch-export.md)、[`articles/litert.md`](articles/litert.md)
+
+> 実測していない値は載せません。GPU が使えない状態で取った GPUCompute の結果は `skipped` として記録し、数値を出しません。
+
+## 構成
+
+```
+python/common    manifest（Unity と共有する JSON）・統計・誤差指標・ネイティブ計測・解析とグラフ
+python/pytorch   モデル群・op probe・torch.export→Core ATen→.pt2・同じ重みの ONNX・参照出力・torch 互換チェック
+python/litert    Keras モデル・TFLiteConverter（5 種の精度）・シグネチャ・tf2onnx・LiteRT 参照出力
+python/tests     pytest
+UnityProject/Assets/Benchmark/Runtime  計測コア（Editor / Player 共通）
+UnityProject/Assets/Benchmark/Editor   CLI の入口（インポート計測・ベンチマーク・Player ビルド）
+UnityProject/Assets/Benchmark/Tests    EditMode / PlayMode テスト
+scripts/unity.py                       Unity CLI の一括実行
+benchmarks/                            計測プロトコル
+results/                               raw JSON → CSV / Markdown / グラフ
+.github/workflows                      lint・テスト・torch 互換チェック・モデル生成
+```
+
+## 動作環境（検証に使ったもの）
+
+| 項目 | バージョン |
+|---|---|
+| OS | Windows 11 |
+| Unity | 6000.7.0f1（Unity 6.7） |
+| Sentis | `com.unity.ai.inference` 2.6.1 |
+| Python | 3.14（uv で管理） |
+| PyTorch | 2.9.1+cpu（Sentis 2.6.1 の対応バージョンに合わせて固定。理由は [docs/pytorch-export](docs/pytorch-export/README.md#torch-のバージョン固定とセキュリティ勧告)） |
+| TensorFlow / Keras | 2.22.0 / 3.16.0 |
+| LiteRT（Python） | ai-edge-litert 2.4.1 |
+| ONNX / ONNX Runtime | 1.23.2 / 1.32.0 |
+| CPU / GPU | Ryzen 9 5900X / RTX 4070 Ti SUPER 16GB |
+
+## 再現手順
+
+### 1. Python 側（モデル生成）
+
+```bash
+uv sync
+uv run pytest -q                       # Python テスト
+uv run python -m pytorch.generate      # .pt2 / .onnx / 参照出力 / manifest
+uv run python -m litert.generate       # .tflite / .onnx / 参照出力 / manifest
+uv run python -m common.native_bench   # ネイティブ基準（LiteRT / ONNX Runtime / torch.export）
+```
+
+生成物は `UnityProject/Assets/Models/`（モデル）と `UnityProject/Assets/StreamingAssets/bench/`（入力・参照出力・
+`manifest.json`）に出力します。どちらもコミットしません。GitHub Actions の `models` ワークフローの artifact
+（`unity-bench-inputs`）をダウンロードして同じ場所に展開しても構いません。
+
+### 2. Unity 側（CLI）
+
+Unity Editor のパスは `ProjectSettings/ProjectVersion.txt` から自動で決まります（環境変数 `UNITY_EDITOR` で上書き可）。
+
+```bash
+uv run python scripts/unity.py test editmode     # EditMode テスト
+uv run python scripts/unity.py test playmode     # PlayMode テスト（GPU タイマー）
+uv run python scripts/unity.py bench             # インポート計測 + Editor ベンチマーク → results/raw/
+uv run python scripts/unity.py build             # Standalone Player（IL2CPP）
+uv run python scripts/unity.py player            # Player ベンチマーク → results/raw/
+```
+
+`--filter litert/mobilenet` のように ID の部分文字列で対象を絞れます。`-nographics` は付けません
+（GPUCompute が使えなくなるため）。実行前に `nvidia-smi` で VRAM に空きがあることと、ログの
+`Renderer:` 行が実 GPU になっていることを確認してください。VRAM が枯渇していると Unity は
+Microsoft Basic Render Driver で起動し、GPUCompute の計測は `skipped` になります。
+
+### 3. 解析
+
+```bash
+uv run python -m common.analyze        # results/summary/*.csv, summary.json, results/figures/*.png
+```
+
+## 計測の要点
+
+詳細は [`benchmarks/README.md`](benchmarks/README.md)。
+
+- Warmup 20 回、計測 100 回 × 独立試行 5 回（試行ごとに Worker を作り直す）、seed 42。
+- `resident`（入力を常駐させて Schedule → 出力ダウンロード完了まで）を主指標にし、`schedule`（Schedule 呼び出しのみ）、
+  `e2e`（入力アップロード込み）、`download`（出力ダウンロードのみ）、`gpu`（GPU タイマー、Player / PlayMode のみ）を分けて記録します。
+- 数値誤差は PyTorch / Keras（FP32 eager）・ONNX Runtime・LiteRT の参照出力と比べ、MAE / RMSE / 最大絶対誤差 / Top-1 一致を出します。
+
+## 学習済み重み
+
+ResNet18 / MobileNetV3-Small（torchvision）と MobileNetV2 / MobileNetV3-Small（Keras Applications）の学習済み重みを
+実行時にダウンロードして使います。重みはそれぞれの配布元のライセンスに従います（リポジトリには含めません）。

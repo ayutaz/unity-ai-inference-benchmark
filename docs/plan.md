@@ -35,7 +35,7 @@ Unity 6.7 + Sentis 2.6.1 で、ONNX を経由せずに
 | GPU 時間の分離 | (a) `schedule`：Schedule 呼び出しのみ、(b) `resident`：入力を GPU 常駐させた状態で Schedule→出力 Download 完了、(c) `e2e`：入力 Upload＋Schedule＋Download、(d) `download`：完了済み出力の Download のみ、(e) `gpu`：CommandBuffer＋GPU タイマー（Player/PlayMode のみ、取得できない場合は null と理由を記録） |
 | RAM | プロセス Private Bytes と Unity 総確保量（ロード前後・推論後） |
 | VRAM | DXGI `IDXGIAdapter3::QueryVideoMemoryInfo` によるプロセス単位のローカルメモリ使用量（ロード前後・推論後） |
-| GC Alloc | 計測ループ前後の `GC.GetAllocatedBytesForCurrentThread()` 差分 / 回 |
+| GC Alloc | `ProfilerRecorder("GC Allocated In Frame")` の同一フレーム内差分 / 回（Unity の Mono では `GC.GetAllocatedBytesForCurrentThread()` が常に 0 のため） |
 | モデルサイズ | ソースファイルサイズ、Sentis シリアライズ後サイズ |
 | 数値誤差 | MAE / RMSE / 最大絶対誤差 / Top-1 一致（分類モデル）を、PyTorch・ONNX Runtime・LiteRT の参照出力と比較 |
 | 成功率 | インポート成功率・推論成功率（モデル×Backend） |
@@ -89,15 +89,23 @@ results/  raw(JSON) → 集計(CSV/MD) → グラフ(PNG)
 - [x] 2. 公式ドキュメント・同梱ソースの調査（`docs/research.md`）
 - [x] 3. 要件定義・実装計画・タスクリスト（本書）
 - [x] 4. Sentis 導入（`com.unity.ai.inference@2.6.1`）
-- [ ] 5. 共通基盤
-  - [ ] 5.1 Python: 統計・誤差指標・manifest・npy（pytest 先行）
-  - [ ] 5.2 Unity: npy 読込・統計・計測コア・結果出力（EditMode テスト先行）
-  - [ ] 5.3 Unity: インポート計測・グラフダンプ・VRAM/RAM/GC 計測
-  - [ ] 5.4 Unity: Player ビルド・Player 実行入口
-- [ ] 6. PyTorch 直接インポート検証（モデル生成→Unity）
-- [ ] 7. LiteRT 直接インポート検証（量子化含む）
-- [ ] 8. ONNX との比較
-- [ ] 9. 全テスト・ベンチマーク実行（Editor / Player、CPU / GPUCompute）
-- [ ] 10. 結果分析・グラフ生成
+- [x] 5. 共通基盤
+  - [x] 5.1 Python: 統計・誤差指標・manifest・npy（pytest 先行）
+  - [x] 5.2 Unity: npy 読込・統計・計測コア・結果出力（EditMode テスト先行）
+  - [x] 5.3 Unity: インポート計測・グラフダンプ・VRAM/RAM/GC 計測
+  - [x] 5.4 Unity: Player ビルド・Player 実行入口
+- [x] 6. PyTorch: モデル生成（66 エントリ、export 成功 64）
+- [x] 7. LiteRT: モデル生成（39 エントリ、FP32/FP16/DRQ/INT8×2、シグネチャ）
+- [x] 7.1 ネイティブ基準（LiteRT Interpreter / ONNX Runtime / torch.export）`common.native_bench`
+- [ ] 8. Unity Editor ベンチマーク（CPU。GPU は下記の理由で未計測）
+- [ ] 9. Standalone Player ベンチマーク
+- [ ] 10. 結果分析・グラフ生成（`common.analyze`）
 - [ ] 11. 技術記事 2 本
-- [ ] 12. README・再現手順、GitHub Actions
+- [x] 12. GitHub Actions（lint/test、torch-compat、models artifact、dependabot）
+- [ ] 13. README・再現手順
+
+### 環境起因の未完了項目
+
+- **GPUCompute の計測**: 実行時点で GPU の VRAM が 16194/16376 MiB 使用済みで、`D3D11CreateDevice(HARDWARE)` /
+  `D3D12CreateDevice` が `0x8007000E`（E_OUTOFMEMORY）で失敗し、Unity は Microsoft Basic Render Driver（WARP）で
+  起動する。WARP 上の GPUCompute は実 GPU の性能ではないため、計測せず `skipped` として記録する。
