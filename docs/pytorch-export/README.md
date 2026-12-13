@@ -74,3 +74,17 @@ model.avgpool = GlobalMeanPool(keepdim=False)   # ヘッドだけ 2 次元に。
 ```
 
 実装は [`export.patch_global_pool`](../../python/pytorch/export.py)、バリアント名は `fp32_dynamic_nosym`。
+
+## 計測結果（Unity Editor, CPU）
+
+- 全件の表: [`results/summary/report_editor.md`](../../results/summary/report_editor.md)（状態マトリクス・詳細・失敗理由・Sentis レイヤー構成）
+- 図: [`results/figures/`](../../results/figures/)
+- 考察を含む記事: [`articles/pytorch-export.md`](../../articles/pytorch-export.md)
+
+要点:
+
+- 静的形状の 7 モデルはすべてインポートでき、PyTorch（FP32 eager）との最大絶対誤差は 1e-8〜1e-5 だった。
+- FP16 / BF16 の `.pt2` は float32 として取り込まれるため、サイズも推論時間も FP32 と同じ。誤差だけが増える。
+- LSTM は Core ATen 分解で時間方向に展開される（765 レイヤー）。そのため ONNX（10 レイヤー）の約 7 倍遅い（14.4 ms 対 2.0 ms）。
+- `.pt2` のインポートは ONNX より遅い（ResNet18 で 7.4 s 対 1.2 s）。
+- GPUCompute は未計測（`docs/plan.md` の「環境起因の未完了項目」）。
