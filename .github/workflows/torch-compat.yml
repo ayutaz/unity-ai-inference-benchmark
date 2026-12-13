@@ -25,7 +25,7 @@ jobs:
         run: uv run --no-sync python -m pytorch.compat --out compat/pinned.json
       - name: newest torch (CPU wheels, layered over the project env)
         run: >
-          uv run --no-sync --with "${{ inputs.torch_spec || 'torch>2.9.1' }}"
+          uv run --no-sync --with "${{ inputs.torch_spec || 'torch>2.9.1' }}" --with "torchvision>0.24.1"
           --index pytorch-cpu=https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
           python -m pytorch.compat --out compat/latest.json --baseline compat/pinned.json
       - name: summary
