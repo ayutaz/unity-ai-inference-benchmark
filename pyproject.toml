@@ -48,3 +48,13 @@ ignore = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["common", "pytorch", "litert"]
+
+# CPU-only PyTorch wheels on every platform (CI runners have no GPU; reference outputs are computed on CPU)
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]

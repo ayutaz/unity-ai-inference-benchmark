@@ -89,7 +89,10 @@ def _model_entries(spec, variants, models_root: Path, data_root: Path, asset_pre
     inputs = _save_inputs(data_root, rel_dir, spec.input_names, x1, "b1")
     ref_torch = _eager(model, x1)
     refs = {"pytorch": _save_refs(data_root, rel_dir, "pytorch", ref_torch, "b1")}
-    outputs = [TensorSpec(name=n, shape=list(y.shape), dtype="float32") for n, y in zip(spec.output_names, ref_torch, strict=True)]
+    outputs = [
+        TensorSpec(name=n, shape=list(y.shape), dtype="float32")
+        for n, y in zip(spec.output_names, ref_torch, strict=True)
+    ]
 
     def extra_set(tag: str, xs) -> dict:
         return {

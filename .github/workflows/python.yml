@@ -1,0 +1,45 @@
+name: python
+
+on:
+  push:
+    branches: [main]
+    paths: ["python/**", "scripts/**", "pyproject.toml", "uv.lock", ".github/workflows/python.yml"]
+  pull_request:
+    paths: ["python/**", "scripts/**", "pyproject.toml", "uv.lock", ".github/workflows/python.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --only-dev
+      - run: uv run --no-sync ruff check python scripts
+      - run: uv run --no-sync ruff format --check python scripts
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: pytest
+        run: uv run pytest -q -m "not slow" --junitxml=pytest.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-${{ matrix.os }}
+          path: pytest.xml
