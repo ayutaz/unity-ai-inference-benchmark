@@ -1,0 +1,9 @@
+{
+    "name": "UAIB.Samples",
+    "rootNamespace": "UAIB.Samples",
+    "references": ["Unity.InferenceEngine"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}

@@ -96,13 +96,24 @@ namespace UAIB
             }
         }
 
-        /// <summary>Weight-only quantization by Sentis (ModelQuantizer). Returns elapsed ms, or -1 when not requested.</summary>
+        /// <summary>
+        /// Weight-only quantization by Sentis (ModelQuantizer), followed by ModelWriter.Save -> ModelLoader.Load as in the
+        /// "Quantize a Model" docs. In Sentis 2.6.1 the in-memory result of QuantizeWeights cannot be executed directly
+        /// (Float16: KeyNotFoundException in ModelStorage.GetTensor, Uint8: NullReferenceException in DequantizeUint8).
+        /// Returns elapsed ms (quantize + serialize + load), or -1 when not requested.
+        /// </summary>
         public static double ApplyQuantization(ref Model model, string quantize)
         {
             if (string.IsNullOrEmpty(quantize)) return -1;
             var type = (QuantizationType)Enum.Parse(typeof(QuantizationType), quantize);
             var t0 = Stopwatch.GetTimestamp();
             ModelQuantizer.QuantizeWeights(type, ref model);
+            using (var s = new MemoryStream())
+            {
+                ModelWriter.Save(s, model);
+                s.Position = 0;
+                model = ModelLoader.Load(s);
+            }
             return (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
         }
 
