@@ -1,6 +1,6 @@
 # UnityでONNXを使わずPyTorchモデルを直接動かす【Sentis 2.6】
 
-## はじめに
+## 初めに
 
 Unity の推論エンジン Sentis（パッケージ名 `com.unity.ai.inference`）は、2.5 から PyTorch の `torch.export` で書き出した
 `.pt2` ファイルを直接インポートできるようになりました。これまでは PyTorch → ONNX → Unity という経路が定番でしたが、
@@ -13,22 +13,22 @@ ONNX エクスポートを挟まずに Unity へ持ち込めます。
 
 - https://github.com/ayutaz/unity-ai-inference-benchmark
 
-## 結論（先に）
+今回の結果の要点は次のとおりです。
 
-- **静的形状の `.pt2` は実用レベルで動きます。** 7 モデル（Linear+ReLU / MLP / CNN / LSTM / Transformer / ResNet18 / MobileNetV3）すべてが
+- 静的形状の `.pt2` は実用レベルで動きます。7 モデル（Linear+ReLU / MLP / CNN / LSTM / Transformer / ResNet18 / MobileNetV3）すべてが
   インポート・CPU 推論でき、PyTorch（FP32 eager）との最大絶対誤差は 1e-8〜1e-5 でした。
-- **動的形状の `.pt2` は、そのままではほぼ失敗します。** 形状計算で生まれる `sym_size.int` と `_operator.mul` を Sentis が受け付けません。
+- 動的形状の `.pt2` は、そのままではほぼ失敗します。形状計算で生まれる `sym_size.int` と `_operator.mul` を Sentis が受け付けません。
   形状計算が出ない書き方にモデルを置き換える回避策で、CNN / ResNet18 / MobileNetV3 / LSTM / Transformer の動的 batch と、
   Transformer の動的系列長が動くようになりました（数値は PyTorch と一致。速度はモデルによって速くも遅くもなる）。
-- **速度は ONNX と同じか遅いです。** Core ATen への分解がそのまま Sentis のレイヤーになるため、LSTM は時間方向に展開され
+- 速度は ONNX と同じか遅いです。Core ATen への分解がそのまま Sentis のレイヤーになるため、LSTM は時間方向に展開され
   （765 レイヤー）、同じ重みの ONNX（10 レイヤー）より約 7 倍遅くなりました。インポートも ONNX より遅く、ResNet18 で約 6 倍かかりました。
-- **FP16 / BF16 の `.pt2` はインポート時に float32 に戻されます。** サイズも速度も FP32 と同じで、誤差だけが増えます。
-- GPU（GPUCompute）は、検証時に GPU の VRAM が枯渇していて Unity が実 GPU を使えなかったため **未計測** です（後述）。
+- FP16 / BF16 の `.pt2` はインポート時に float32 に戻されます。サイズも速度も FP32 と同じで、誤差だけが増えます。
+- GPU（GPUCompute）は、検証時に GPU の VRAM が枯渇していて Unity が実 GPU を使えなかったため未計測です（後述）。
 
 
 ## 開発環境
 
-| 項目 | バージョン |
+| 項目 | 環境 |
 |---|---|
 | OS | Windows 11 |
 | Unity | 6000.7.0f1（Unity 6.7） |
@@ -128,7 +128,7 @@ public class MinimalInference : MonoBehaviour
 
 ## 検証方法
 
-| 項目 | 内容 |
+| 測定条件 | 内容 |
 |---|---|
 | モデル | Linear+ReLU、MLP、CNN（BN 付き）、LSTM（2 層）、Transformer Encoder（2 層）、ResNet18 / MobileNetV3-Small（torchvision 学習済み） |
 | バリアント | `fp32_static`、`fp32_dynamic`（batch 1〜16）、`fp32_dynamic_seq`（系列長）、`fp16`、`bf16`、同じ重みの `onnx_fp32`（`torch.onnx.export(dynamo=True)`） |
@@ -173,10 +173,10 @@ TorchImportException: Model contains unsupported operator(s): _operator.mul
 
 どちらも、動的な次元のサイズを使う形状計算から生まれます。
 
-- **`sym_size.int`:** 動的な次元のサイズを取り出すノードです。`.pt2` の `model.json` では、その出力が
+- `sym_size.int`: 動的な次元のサイズを取り出すノードです。`.pt2` の `model.json` では、その出力が
   `{"as_sym_int": {"as_name": "sym_size_int_1"}}` と名前付きで書かれますが、Sentis の `TorchModelConverter.SetOutputSymInt` は
   `as_name` を受け付けません。
-- **`_operator.mul`:** `batch × 系列長` のようなサイズの掛け算が、Python の `operator.mul` としてグラフに残ったものです。
+- `_operator.mul`: `batch × 系列長` のようなサイズの掛け算が、Python の `operator.mul` としてグラフに残ったものです。
   Sentis の対応演算は `torch.ops.aten.*` だけなので、未対応として拒否されます。
 
 グラフを調べると、次の処理がこれらを生んでいました。
@@ -281,9 +281,9 @@ LSTM は、各時刻のゲート計算を 2 次元の `nn.Linear`（`addmm`）�
 
 どれも PyTorch の元のモデルと一致しました（誤差は Editor と Player で同じ）。速度への影響はモデルで分かれます。
 
-- **LSTM:** レイヤー数が減った分、Editor でも Player でも静的形状より速くなりました。それでも ONNX（`LSTM` レイヤー、Player で 0.72 ms）には及びません。
+- LSTM: レイヤー数が減った分、Editor でも Player でも静的形状より速くなりました。それでも ONNX（`LSTM` レイヤー、Player で 0.72 ms）には及びません。
   一方、変換後のサイズは 0.77MB から 1.21MB に増えました。
-- **Transformer:** Editor ではほぼ同じでしたが、Player では 2 割ほど遅くなりました。head ごとに分けた射影と `bmm` が、まとめて計算する元の形より
+- Transformer: Editor ではほぼ同じでしたが、Player では 2 割ほど遅くなりました。head ごとに分けた射影と `bmm` が、まとめて計算する元の形より
   小さな演算の数を増やしているためと考えられます。動的形状が必要なときだけ使うのがよさそうです。
 
 ## 結果2: 数値誤差
@@ -324,10 +324,10 @@ Unity Editor、CPU バックエンド、batch=1 の p50 です。
 
 畳み込みが中心の ResNet18 や CNN は ONNX とほぼ同じです。差が大きいのは、グラフの形が変わるモデルでした。
 
-- **LSTM**: ONNX では Sentis の `LSTM` レイヤー 2 個になりますが、`.pt2` は Core ATen に分解された時点で
+- LSTM: ONNX では Sentis の `LSTM` レイヤー 2 個になりますが、`.pt2` は Core ATen に分解された時点で
   時間方向（20 ステップ）に展開され、`Add` 121、`Mul` 120、`Sigmoid` 120… と 765 レイヤーになりました。
-- **MLP / Transformer**: ONNX では `Dense` にまとまる全結合層が、`.pt2` では `MatMul` + `Add` のままです。
-- **MobileNetV3**: `.pt2` は 201 レイヤー、ONNX は 108 レイヤーでした。
+- MLP / Transformer: ONNX では `Dense` にまとまる全結合層が、`.pt2` では `MatMul` + `Add` のままです。
+- MobileNetV3: `.pt2` は 201 レイヤー、ONNX は 108 レイヤーでした。
 
 Sentis のインポーターは Core ATen の演算を 1 つずつレイヤーに置き換えるため、PyTorch 側で分解された形がそのまま実行時のコストになります。
 
@@ -383,7 +383,7 @@ model = ModelLoader.Load(stream);
 | model | FP32 サイズ / 時間 | Float16 サイズ / 時間 / 誤差 | Uint8 サイズ / 時間 / 誤差 |
 |---|---|---|---|
 | resnet18 | 44.6 MB / 25.4 ms | 22.3 MB / 45.9 ms / 7.5e-3 | 11.2 MB / 41.8 ms / 0.69 |
-| mobilenet_v3_small | 9.7 MB / 14.0 ms | 4.9 MB / 20.5 ms / 3.3e-2 | 2.5 MB / 20.2 ms / **5.1（Top-1 不一致）** |
+| mobilenet_v3_small | 9.7 MB / 14.0 ms | 4.9 MB / 20.5 ms / 3.3e-2 | 2.5 MB / 20.2 ms / 5.1（Top-1 不一致） |
 | transformer | 0.29 MB / 3.1 ms | 0.16 MB / 3.6 ms / 8.6e-5 | 0.10 MB / 3.8 ms / 1.7e-3 |
 
 サイズはドキュメントどおり 1/2・1/4 になりますが、CPU では実行時に毎回 float32 へ戻す処理が入るので推論は遅くなりました。
@@ -393,8 +393,7 @@ Uint8 はテンソル全体で 1 つのスケールを使う線形量子化な�
 （Float16 は `ModelStorage.GetTensor` で `KeyNotFoundException`、Uint8 は `DequantizeUint8.Execute` で `NullReferenceException`）。
 公式ドキュメントの手順どおり `ModelWriter.Save` → `ModelLoader.Load` を挟むと正しく動きます。
 
-> 今回は PyTorch（torch.export の `.module()`）や ONNX Runtime をネイティブで実行したときの推論時間は計測していません。
-> 本記事の推論時間はすべて Unity（Sentis）上の値で、比較は Sentis 内での `.pt2` と `.onnx` の比較です。
+なお、今回は PyTorch（torch.export の `.module()`）や ONNX Runtime をネイティブで実行したときの推論時間は計測していません。本記事の推論時間はすべて Unity（Sentis）上の値で、比較は Sentis 内での `.pt2` と `.onnx` の比較です。
 
 ## 結果7: 初回推論・GC・メモリ
 
@@ -449,7 +448,7 @@ ResNet18 のように畳み込みの計算が大半を占めるモデルでは 1
 （ソフトウェアラスタライザ）で起動するため、GPUCompute の結果は実 GPU の性能になりません。ベンチマークは実 GPU がないことを検出して
 GPUCompute を実行せず「未計測」として記録しているので、本記事に GPU の数値はありません。
 
-## 最後に
+## `.pt2` と ONNX の使い分け
 
 `.pt2` の直接インポートは、ONNX エクスポートで詰まりがちなモデルを PyTorch のまま持ち込める点が魅力です。
 静的形状のモデルなら、数値は PyTorch と 1e-5 以下で一致しました。
@@ -463,12 +462,12 @@ GPUCompute を実行せず「未計測」として記録しているので、本
   （`torch.export` 後の `ep.graph` を見れば、Unity に入れる前に確認できる）。置き換えが難しければ ONNX
 - LSTM / GRU など、ONNX で専用演算になるモデル → ONNX の方が速い
 
-## 参考リンク
+## 参考
 
-- Sentis（Inference Engine）ドキュメント: https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/index.html
-- Export and convert a file to PyTorch（Sentis）: https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/export-convert-torch.html
-- Supported PyTorch operators（Sentis）: https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/supported-torch-export-operators.html
-- torch.export: https://docs.pytorch.org/docs/stable/export.html
-- Core ATen IR: https://docs.pytorch.org/docs/stable/torch.compiler_ir.html
-- 検証リポジトリ: https://github.com/ayutaz/unity-ai-inference-benchmark
+* [Sentis（Inference Engine）ドキュメント](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/index.html)
+* [Export and convert a file to PyTorch（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/export-convert-torch.html)
+* [Supported PyTorch operators（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/supported-torch-export-operators.html)
+* [torch.export](https://docs.pytorch.org/docs/stable/export.html)
+* [Core ATen IR](https://docs.pytorch.org/docs/stable/torch.compiler_ir.html)
+* [検証リポジトリ](https://github.com/ayutaz/unity-ai-inference-benchmark)
 

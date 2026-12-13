@@ -1,6 +1,6 @@
 # UnityでLiteRT（TensorFlow Lite）モデルを直接動かす【Sentis 2.6】
 
-## はじめに
+## 初めに
 
 Unity の推論エンジン Sentis（`com.unity.ai.inference`）は、2.4 から LiteRT（旧 TensorFlow Lite）の `.tflite` ファイルを
 直接インポートできるようになりました。TensorFlow / Keras のモデルを ONNX に変換せずに Unity で使えます。
@@ -11,21 +11,21 @@ Unity の推論エンジン Sentis（`com.unity.ai.inference`）は、2.4 から
 
 - https://github.com/ayutaz/unity-ai-inference-benchmark
 
-## 結論（先に）
+今回の結果の要点は次のとおりです。
 
-- **FP32 / FP16 の `.tflite` は実用レベルで動きます。** 6 モデル（Linear+ReLU / MLP / CNN / MobileNetV2 / MobileNetV3-Small / EfficientNet-Lite0）
+- FP32 / FP16 の `.tflite` は実用レベルで動きます。6 モデル（Linear+ReLU / MLP / CNN / MobileNetV2 / MobileNetV3-Small / EfficientNet-Lite0）
   すべてがインポート・CPU 推論でき、LiteRT ネイティブ実行との最大絶対誤差は 1e-5 以下でした。
-- **同じ Keras モデルを tf2onnx で ONNX にするより速いです。** MobileNetV3 は 8.7 ms 対 15.5 ms でした。
+- 同じ Keras モデルを tf2onnx で ONNX にするより速いです。MobileNetV3 は 8.7 ms 対 15.5 ms でした。
   `.tflite` の方が演算がまとまっていて（`HardSwish` や `Relu6` が 1 レイヤーになる）、Sentis のレイヤー数が少なくなります。
-- **量子化モデル（Dynamic Range / Full INT8）は、ほぼすべて動きません。** `QUANTIZE` が未対応、INT8 の重みを持つ
+- 量子化モデル（Dynamic Range / Full INT8）は、ほぼすべて動きません。`QUANTIZE` が未対応、INT8 の重みを持つ
   `FULLY_CONNECTED` / `CONV_2D` が扱えない、のどちらかで失敗しました。FP16 も重みは float32 に戻されるので、軽くも速くもなりません。
-- **複数シグネチャの `.tflite` は、2 つ目以降のシグネチャを選ぶと間違った出力が返ります（警告のみ）。**
-- GPU（GPUCompute）は、検証時に GPU の VRAM が枯渇していて Unity が実 GPU を使えなかったため **未計測** です（後述）。
+- 複数シグネチャの `.tflite` は、2 つ目以降のシグネチャを選ぶと間違った出力が返ります（警告のみ）。
+- GPU（GPUCompute）は、検証時に GPU の VRAM が枯渇していて Unity が実 GPU を使えなかったため未計測です（後述）。
 
 
 ## 開発環境
 
-| 項目 | バージョン |
+| 項目 | 環境 |
 |---|---|
 | OS | Windows 11 |
 | Unity | 6000.7.0f1（Unity 6.7） |
@@ -106,7 +106,7 @@ var output = (worker.PeekOutput() as Tensor<float>).DownloadToArray();
 
 ## 検証方法
 
-| 項目 | 内容 |
+| 測定条件 | 内容 |
 |---|---|
 | モデル | Linear+ReLU、MLP、CNN（BN 付き）、MobileNetV2 / MobileNetV3-Small（Keras Applications 学習済み）、EfficientNet-Lite0（構造を再現しランダム初期化） |
 | バリアント | `fp32`、`fp16`、`dynamic_range`、`int8_float_io`、`int8_int8_io`、同じ重みの `onnx_fp32`（tf2onnx, opset 17） |
@@ -134,7 +134,7 @@ EfficientNet-Lite0 は Keras Applications にないため、公式実装の構�
 
 ※ `linear_relu` の `dynamic_range` は、変換後も INT8 のテンソルを含んでいませんでした。実質 FP32 なので動いています。
 TFLiteConverter の Dynamic Range 量子化は、小さな重みを量子化しません。Dense の重みの要素数を変えて確かめると、
-今回の変換経路（Keras → SavedModel → `from_saved_model`）では、**1024 要素以上が INT8、1023 要素以下は float32 のまま**でした。
+今回の変換経路（Keras → SavedModel → `from_saved_model`）では、1024 要素以上が INT8、1023 要素以下は float32 のままでした。
 `linear_relu` の重みは 16×8=128 要素です。CNN の分類ヘッド（64×10=640 要素）も float32 のままで、畳み込みの重み（4,608 要素以上）だけが INT8 になっています。
 なお、`from_concrete_functions` で変換した場合は、試した範囲（1,025 要素まで）ではどれも量子化されず、変換の経路でも結果が変わりました。
 
@@ -148,18 +148,18 @@ TFLiteConverter の Dynamic Range 量子化は、小さな重みを量子化し�
 
 Sentis のソースを追うと、3 種類の失敗はどれも「INT8 のテンソルが、スケールなしの Int 型として取り込まれる」ことから説明できました。
 
-1. **取り込み:** `LiteRTTensorExtensions` は INT8 の定数を `ConstantTensor.IntFromInt8` で Int 型として読みます。
+1. 取り込み: `LiteRTTensorExtensions` は INT8 の定数を `ConstantTensor.IntFromInt8` で Int 型として読みます。
    量子化パラメータ（scale / zero_point）を読む処理は、インポーターにありませんでした。`QUANTIZE` は未実装（`WarnOpNotImplemented`）で、
    `DEQUANTIZE` は入力が float であることを確認したうえで `Identity` に変換されます（FP16 の展開にだけ使える作り）。
-2. **`FULLY_CONNECTED`:** 重みが Float であることを `AssertType` で確認するので、INT8 の重みはインポート時にエラーになります。
-3. **`CONV_2D`:** 重みの型を確認しないので、インポートは通ります。しかし推論時の `Conv.Execute` は、重みを
+2. `FULLY_CONNECTED`: 重みが Float であることを `AssertType` で確認するので、INT8 の重みはインポート時にエラーになります。
+3. `CONV_2D`: 重みの型を確認しないので、インポートは通ります。しかし推論時の `Conv.Execute` は、重みを
    `ctx.storage.GetTensor(...) as Tensor<float>` で取り出します。Int のテンソルなので結果が null になり、`NullReferenceException` になります。
    DRQ の CNN / MobileNetV3 が「インポートは成功、推論で失敗」になるのはこのためです（MobileNetV3 には FC がなく、CNN の FC は重みが 640 要素なので float32 のまま残る）。
-4. **MobileNetV3 の `MUL`:** 最初の `MUL` は、SE ブロックの hard-sigmoid で「活性値 [1,1,1,16] × int8 のスカラー定数（1/6）」を計算する箇所でした。
+4. MobileNetV3 の `MUL`: 最初の `MUL` は、SE ブロックの hard-sigmoid で「活性値 [1,1,1,16] × int8 のスカラー定数（1/6）」を計算する箇所でした。
    `Conv` の形状推論は入力の型にかかわらず float を返すため、活性値側は float、定数側は Int として扱われます。`Mul.InferPartial` は
    一方の型に合わせてもう一方を `as PartialTensor<float>` で取り出すので、結果が null になり、インポート中に `NullReferenceException` が出ます。
 
-**「インポートできた」と「量子化で速くなった」は別物です。** FP16 の `.tflite` はインポートでき推論も正しいですが、
+「インポートできた」と「量子化で速くなった」は別物です。FP16 の `.tflite` はインポートでき推論も正しいですが、
 FLOAT16 の重みはインポート時に float32 に展開されます。インポート後のサイズは FP32 と同じで（MobileNetV2 で 13.3MB）、
 速度も変わりません。ファイルサイズ（6.7MB）が半分になるだけです。
 
@@ -227,14 +227,14 @@ TFLiteConverter に 2 つのシグネチャ（`classify`: softmax 出力、`embe
 |---|---|---|---|
 | 既定（未選択） | ✅（警告あり） | `probs` (1, 4) | ✅ 3.0e-8 |
 | `classify` | ✅（警告あり） | `probs` (1, 4) | ✅ 3.0e-8 |
-| `embed` | ✅（警告あり） | `features` **(8, 16)** | ❌ 形状が違う（本来は (1, 8)） |
+| `embed` | ✅（警告あり） | `features` (8, 16) | ❌ 形状が違う（本来は (1, 8)） |
 
 警告はどれも `Multiple subgraphs are not supported. Using the first subgraph.` でした。
 
 `tf.lite.experimental.Analyzer` で `.tflite` の中身を見ると、TFLiteConverter はシグネチャごとに別のサブグラフを作っていました
 （`classify` → Subgraph#0、`embed` → Subgraph#1）。Sentis は常に Subgraph#0 だけを変換しますが、入出力の対応付けには
 選んだシグネチャのテンソル番号をそのまま使います。そのため `embed` の出力テンソル番号（T#3）が Subgraph#0 の T#3
-（重み定数 `matmul`、形状 [8, 16]）を指してしまい、**重み定数がそのまま出力として返ります**（変換後のレイヤー数は 0）。
+（重み定数 `matmul`、形状 [8, 16]）を指してしまい、重み定数がそのまま出力として返ります（変換後のレイヤー数は 0）。
 
 Sentis のドキュメントには「シグネチャに対応」とありますが、TFLiteConverter で複数のシグネチャを書き出した場合は、
 実質的に最初のシグネチャしか使えません。使いたいシグネチャごとに、別の `.tflite` として変換しておくのが安全です。
@@ -253,8 +253,7 @@ Sentis のドキュメントには「シグネチャに対応」とあります�
 誤差は Keras（FP32）との最大絶対誤差です。サイズは 1/2・1/4 になり、ビルドサイズやメモリを減らす目的には使えます。
 ただし CPU では、実行のたびに重みを float32 へ戻す処理が入るため（レイヤー数が約 2 倍になる）、推論は 2〜6 割遅くなりました。
 
-> LiteRT ネイティブ（ai-edge-litert）とは出力の一致だけを比べ、推論時間は計測していません。
-> 本記事の推論時間はすべて Unity（Sentis）上の値で、比較は Sentis 内での `.tflite` と `.onnx` の比較です。
+なお、LiteRT ネイティブ（ai-edge-litert）とは出力の一致だけを比べ、推論時間は計測していません。本記事の推論時間はすべて Unity（Sentis）上の値で、比較は Sentis 内での `.tflite` と `.onnx` の比較です。
 
 ## 結果7: 初回推論・GC・メモリ
 
@@ -302,7 +301,7 @@ C# 側の処理（Mono）が重く出ていると考えられるので、実機�
 （ソフトウェアラスタライザ）で起動するため、GPUCompute の結果は実 GPU の性能になりません。ベンチマークは実 GPU がないことを検出して
 GPUCompute を実行せず「未計測」として記録しているので、本記事に GPU の数値はありません。
 
-## 最後に
+## `.tflite` と ONNX の使い分け
 
 FP32 / FP16 の `.tflite` は、Keras / TensorFlow のモデルを ONNX に変換せずに Unity で動かす手段として十分に使えます。
 LiteRT と 1e-5 以下で一致し、tf2onnx 経由より速いケースもありました。
@@ -314,14 +313,14 @@ LiteRT と 1e-5 以下で一致し、tf2onnx 経由より速いケースもあ�
 - サイズを減らしたい場合は、読み込み後に Sentis の `ModelQuantizer` で重みを量子化する（速度は上がらない）
 - シグネチャが複数あるモデルは、シグネチャごとに別ファイルへ変換する
 
-## 参考リンク
+## 参考
 
-- Sentis（Inference Engine）ドキュメント: https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/index.html
-- Export and convert a file to LiteRT（Sentis）: https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/export-convert-litert.html
-- Supported LiteRT operators（Sentis）: https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/supported-litert-operators.html
-- Import settings for LiteRT models（Sentis）: https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/litert-import-settings.html
-- Quantize a Model（Sentis）: https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/quantize-a-model.html
-- LiteRT 量子化（Post-training quantization）: https://ai.google.dev/edge/litert/models/post_training_quantization
-- LiteRT シグネチャ: https://ai.google.dev/edge/litert/models/signatures
-- 検証リポジトリ: https://github.com/ayutaz/unity-ai-inference-benchmark
+* [Sentis（Inference Engine）ドキュメント](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/index.html)
+* [Export and convert a file to LiteRT（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/export-convert-litert.html)
+* [Supported LiteRT operators（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/supported-litert-operators.html)
+* [Import settings for LiteRT models（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/litert-import-settings.html)
+* [Quantize a Model（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/quantize-a-model.html)
+* [LiteRT 量子化（Post-training quantization）](https://ai.google.dev/edge/litert/models/post_training_quantization)
+* [LiteRT シグネチャ](https://ai.google.dev/edge/litert/models/signatures)
+* [検証リポジトリ](https://github.com/ayutaz/unity-ai-inference-benchmark)
 
