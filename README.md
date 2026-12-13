@@ -14,6 +14,27 @@ Unity 6.7 + **Sentis 2.6.1**（`com.unity.ai.inference`）で、ONNX を経由�
 
 > 実測していない値は載せません。GPU が使えない状態で取った GPUCompute の結果は `skipped` として記録し、数値を出しません。
 
+## 主な結果（Unity 6.7 + Sentis 2.6.1、CPU バックエンド）
+
+全件の表は [`results/summary/`](results/summary/)、図は [`results/figures/`](results/figures/) にあります。
+
+| 項目 | 結果 |
+|---|---|
+| `.pt2`（静的形状） | 7 モデルすべてでインポート・推論に成功。PyTorch との最大絶対誤差は 1e-8〜1e-5 |
+| `.pt2`（動的 batch） | `sym_size.int` / `_operator.mul` が未対応で、ほぼ失敗する。グローバルプールを `mean` に置き換えれば CNN / ResNet18 / MobileNetV3 は動く |
+| `.pt2` の速度 | ONNX と同程度か遅い。LSTM は時間方向に展開されるため（765 レイヤー）約 7 倍遅い |
+| `.tflite` FP32 / FP16 | 6 モデルすべてで成功。LiteRT との最大絶対誤差は 1e-5 以下。FP16 の重みは float32 に展開される |
+| `.tflite` 量子化（DRQ / INT8） | 量子化パラメータを扱えず、ほぼすべて失敗する（インポートで失敗、または推論時に NRE） |
+| `.tflite` 複数シグネチャ | 2 つ目以降のシグネチャを選ぶと、警告だけで誤った出力（重み定数）が返る |
+| Sentis 側の量子化（`ModelQuantizer`） | サイズは 1/2・1/4 になるが、CPU では遅くなる。保存して読み直さないと推論で例外になる |
+
+### 今回計測していないもの
+
+- **GPUCompute（Editor / Player）、GPU タイマー、VRAM:** 検証時に VRAM が枯渇していて（16194 / 16376 MiB）、
+  D3D11 / D3D12 のデバイス作成が `0x8007000E` で失敗したためです。Unity が WARP で起動していたので、`skipped` として記録しています。
+- **ネイティブ実行（LiteRT / ONNX Runtime / torch.export）の推論時間:** 計測スクリプト（`common.native_bench`）は実装・テスト済みですが、
+  全件の計測は見送りました。出力の一致（参照出力との誤差）は確認しています。
+
 ## 構成
 
 ```
