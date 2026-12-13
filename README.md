@@ -26,9 +26,12 @@ Unity 6.7 + **Sentis 2.6.1**（`com.unity.ai.inference`）で、ONNX を経由�
 | `.tflite` FP32 / FP16 | 6 モデルすべてで成功。LiteRT との最大絶対誤差は 1e-5 以下。FP16 の重みは float32 に展開される |
 | `.tflite` 量子化（DRQ / INT8） | 量子化パラメータを扱えず、ほぼすべて失敗する（インポートで失敗、または推論時に NRE） |
 | `.tflite` 複数シグネチャ | 2 つ目以降のシグネチャを選ぶと、警告だけで誤った出力（重み定数）が返る |
+| Standalone Player（IL2CPP） | Editor（Mono）の約半分の時間（全 115 件の中央値）。誤差は Editor と一致し、形式間の速さの関係も同じ |
 | Sentis 側の量子化（`ModelQuantizer`） | サイズは 1/2・1/4 になるが、CPU では遅くなる。保存して読み直さないと推論で例外になる |
 
 ### 今回計測していないもの
+
+- **Standalone Player の GC Alloc:** Release ビルドでは `ProfilerRecorder("GC Allocated In Frame")` が 0 しか返さないため、未計測として扱っています（Editor では計測済み）。
 
 - **GPUCompute（Editor / Player）、GPU タイマー、VRAM:** 検証時に VRAM が枯渇していて（16194 / 16376 MiB）、
   D3D11 / D3D12 のデバイス作成が `0x8007000E` で失敗したためです。Unity が WARP で起動していたので、`skipped` として記録しています。

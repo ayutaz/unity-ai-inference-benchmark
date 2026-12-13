@@ -321,6 +321,34 @@ GC Alloc は、どのモデルでも `Schedule()` だけなら 0 バイトでし
 RAM（プロセスのワーキングセット）の増減も記録しましたが、Editor 上では GC やワーキングセットの縮小と区別がつかず、
 マイナスの値も多かったため、本記事では使っていません。
 
+Standalone Player（Release ビルド）では、出力の配列を確保しているはずの `DownloadToArray()` を含めても 0 バイトと記録されました。`ProfilerRecorder` の "GC Allocated In Frame" が Release ビルドでは値を返さないためと考えられるので、Player の GC は未計測として扱っています。
+
+## 結果8: Standalone Player（IL2CPP）での推論時間
+
+ここまでの数値は Unity Editor（Mono）上のものです。同じモデルを Windows の Standalone Player（IL2CPP、Release ビルド）に入れ、
+同じ手順で計測しました（CPU バックエンド、batch=1 の p50）。
+
+| model | `.pt2` Editor → Player | `.onnx` Editor → Player |
+|---|---|---|
+| linear_relu | 0.087 → 0.026 ms | 0.058 → 0.019 ms |
+| mlp | 0.22 → 0.099 ms | 0.17 → 0.067 ms |
+| cnn | 0.47 → 0.30 ms | 0.44 → 0.29 ms |
+| lstm | 14.4 → 5.2 ms | 2.0 → 0.72 ms |
+| transformer | 3.1 → 1.4 ms | 2.2 → 0.86 ms |
+| resnet18 | 25.4 → 22.4 ms | 27.8 → 24.1 ms |
+| mobilenet_v3_small | 14.0 → 9.7 ms | 10.4 → 5.5 ms |
+
+![PyTorch: Player での CPU 推論時間](../results/figures/latency_pytorch_CPU_player.png)
+
+Player は Editor より速く、PyTorch / LiteRT の全 115 件の中央値で約半分の時間になりました。小さいモデルほど差が大きく、
+ResNet18 のように畳み込みの計算が大半を占めるモデルでは 1 割ほどの差です。Editor では推論以外の C# 側の処理（Mono）が
+重く出ていると考えられるので、実機での性能を見積もるときは Player で計測した方がよいです。
+
+`.pt2` と `.onnx` の関係は Player でも変わりませんでした。LSTM は 5.2 ms 対 0.72 ms（約 7 倍）、MobileNetV3 は 9.7 ms 対 5.5 ms で、
+グラフの形の差がそのまま残っています。
+
+出力の誤差は Editor と Player で一致しました。違いが出たのは、Sentis の Uint8 量子化を実行時にかけた 7 件だけです（差は最大 4.1e-5）。
+
 ## GPU（GPUCompute）について
 
 今回の検証時は、別のプロセスが GPU の VRAM をほぼ使い切っていて（16,194 / 16,376 MiB）、D3D11 / D3D12 の

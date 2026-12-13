@@ -53,3 +53,5 @@ Unity Editor: `C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe`
 - Sentis の LiteRT インポーターは Subgraph#0 しか変換しない。2 つ目以降のシグネチャを選ぶと誤った出力が警告だけで返る。
 - torch は Sentis 2.6.1 の対応版 2.9.1 に固定（Dependabot から除外）。新しい torch は `torch-compat` ワークフローで静的に確認する。
 - Unity 実行中（batchmode 含む）は同じプロジェクトで別の Unity CLI を起動できない（プロジェクトロック）。
+- Release ビルドの Player では `GC Allocated In Frame` が常に 0（`DownloadToArray` 込みでも 0）。`common.analyze` は全件 0 のとき GC 列を空にする。Player で GC を測るなら Development Build が必要（速度は変わる）。
+- Player はインポートしない（Editor でインポートに成功したモデルだけが `ModelRegistry` でビルドに入る）。レポートでは `not in build` と表示される。

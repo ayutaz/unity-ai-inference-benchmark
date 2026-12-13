@@ -259,6 +259,31 @@ GC Alloc は、どのモデルでも `Schedule()` だけなら 0 バイトでし
 （1000 クラス出力で約 4KB）。RAM（プロセスのワーキングセット）の増減も記録しましたが、Editor 上では GC などと区別がつかず
 マイナスの値も多かったため、本記事では使っていません。
 
+Standalone Player（Release ビルド）では、出力の配列を確保しているはずの `DownloadToArray()` を含めても 0 バイトと記録されました。`ProfilerRecorder` の "GC Allocated In Frame" が Release ビルドでは値を返さないためと考えられるので、Player の GC は未計測として扱っています。
+
+## 結果8: Standalone Player（IL2CPP）での推論時間
+
+ここまでの数値は Unity Editor（Mono）上のものです。同じモデルを Windows の Standalone Player（IL2CPP、Release ビルド）に入れ、
+同じ手順で計測しました（CPU バックエンド、batch=1 の p50）。
+
+| model | `.tflite` fp32 Editor → Player | `.onnx` fp32 Editor → Player |
+|---|---|---|
+| linear_relu | 0.063 → 0.021 ms | 0.042 → 0.016 ms |
+| mlp | 0.17 → 0.064 ms | 0.16 → 0.060 ms |
+| cnn | 0.46 → 0.29 ms | 0.42 → 0.29 ms |
+| mobilenet_v2 | 24.4 → 18.1 ms | 28.3 → 26.3 ms |
+| mobilenet_v3_small | 8.7 → 6.4 ms | 15.5 → 11.3 ms |
+| efficientnet_lite0 | 29.2 → 17.5 ms | 31.1 → 18.3 ms |
+
+![LiteRT: Player での CPU 推論時間](../results/figures/latency_litert_CPU_player.png)
+
+Player は Editor より速く、PyTorch / LiteRT の全 115 件の中央値で約半分の時間になりました。Editor では推論以外の
+C# 側の処理（Mono）が重く出ていると考えられるので、実機での性能を見積もるときは Player で計測した方がよいです。
+
+`.tflite` が tf2onnx 経由の ONNX より速い傾向は、Player でも同じでした（MobileNetV3: 6.4 ms 対 11.3 ms、MobileNetV2: 18.1 ms 対 26.3 ms）。
+
+出力の誤差は Editor と Player で一致しました。違いが出たのは、Sentis の Uint8 量子化を実行時にかけた件だけです（差は最大 4.1e-5）。
+
 ## GPU（GPUCompute）について
 
 今回の検証時は、別のプロセスが GPU の VRAM をほぼ使い切っていて（16,194 / 16,376 MiB）、D3D11 / D3D12 の

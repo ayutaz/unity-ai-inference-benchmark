@@ -49,6 +49,11 @@ uv run python scripts/unity.py build                     # Standalone (DX12)
 uv run python scripts/unity.py player --filter pytorch/  # Player 計測（GPU タイマー含む）
 ```
 
+Player の注意:
+- `build` は IL2CPP / Release（`BuildOptions.None`）で、全件のビルドに約 5 分かかる。
+- ビルドに入るのは、Editor でインポートに成功したモデルだけ（`ModelRegistry`）。先に `bench` を実行しておく。
+- 全件の計測は約 12 分（CPU のみの場合）。Release ビルドでは GC を測れない（`analyze` が GC 列を空にする）。
+
 `-uaibFilter` は id の部分一致（カンマ区切り）。計測条件は `-uaibWarmup 20 -uaibIters 100 -uaibTrials 5`（既定）。
 
 ## 3. 解析
