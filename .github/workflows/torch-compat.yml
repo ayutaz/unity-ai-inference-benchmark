@@ -40,7 +40,7 @@ jobs:
                   d = r["diff_vs_baseline"].get(s, {}).get(k, {})
                   print(f"| {s} | {k} | {v['ok']} | {', '.join(v['unsupported']) or '-'} | {', '.join(d.get('added_ops', [])) or '-'} | {', '.join(d.get('removed_ops', [])) or '-'} |")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: torch-compat
           path: compat/
