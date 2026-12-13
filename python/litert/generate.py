@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from common import manifest, npyio, paths
-from common.manifest import ModelEntry, TensorSpec
+from common.manifest import ModelEntry, TensorSpec, sentis_quantized_variants
 from litert import convert, models
 
 
@@ -144,8 +144,9 @@ def generate(names=None, models_root: Path = paths.MODELS_ROOT, data_root: Path 
     entries = []
     for n in names or list(models.ZOO):
         print(f"[litert] {n}", flush=True)
-        entries += _model_entries(models.ZOO[n], Path(models_root), Path(data_root), asset_prefix,
-                                  variants or convert.TFLITE_VARIANTS)  # fmt: skip
+        new = _model_entries(models.ZOO[n], Path(models_root), Path(data_root), asset_prefix,
+                             variants or convert.TFLITE_VARIANTS)  # fmt: skip
+        entries += new + [q for e in new if e.variant == "fp32" and e.export_ok for q in sentis_quantized_variants(e)]
     if include_signature:
         print("[litert] signature_model", flush=True)
         entries += _signature_entries(Path(models_root), Path(data_root), asset_prefix)

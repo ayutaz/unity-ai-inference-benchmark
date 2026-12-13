@@ -46,6 +46,8 @@ class ModelEntry:
     file_size_bytes: int = 0
     source_ops: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
+    # "" | "Float16" | "Uint8": Unity applies ModelQuantizer.QuantizeWeights after ModelLoader.Load (weight-only)
+    sentis_quantize: str = ""
 
     def to_json(self) -> dict:
         d = asdict(self)
@@ -102,3 +104,24 @@ def merge_into(path: str | Path, entries: list[ModelEntry], track: str, meta: di
         m.meta.setdefault("tracks", {})[track] = meta
     m.save(path)
     return m
+
+
+SENTIS_QUANTIZE = {"sentis_fp16": "Float16", "sentis_uint8": "Uint8"}
+
+
+def sentis_quantized_variants(base: ModelEntry) -> list[ModelEntry]:
+    """Same asset as ``base`` (an FP32 model), quantized by Sentis itself at load time instead of by the converter."""
+    import copy
+
+    out = []
+    for suffix, qtype in SENTIS_QUANTIZE.items():
+        e = copy.deepcopy(base)
+        e.id, e.variant, e.precision, e.sentis_quantize = (
+            f"{base.id}+{suffix}",
+            f"{base.variant}+{suffix}",
+            suffix,
+            qtype,
+        )
+        e.notes = (e.notes + " | " if e.notes else "") + f"ModelQuantizer.QuantizeWeights({qtype}) after load"
+        out.append(e)
+    return out

@@ -133,7 +133,7 @@ def bench_entry(
 def run(entries, models_root: Path, data_root: Path, cfg: Config, asset_prefix: str = paths.ASSET_PREFIX) -> list[dict]:
     recs = []
     for e in entries:
-        if not e.export_ok:
+        if not e.export_ok or e.sentis_quantize:  # Sentis-side quantization has no native counterpart
             continue
         for th in cfg.threads:
             r = bench_entry(e, Path(models_root), Path(data_root), cfg, th, asset_prefix)

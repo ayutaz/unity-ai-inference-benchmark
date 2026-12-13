@@ -98,6 +98,7 @@ def test_generate_subset(tmp_path):
     ids = {e.id for e in Manifest(entries=entries).entries}
     assert {f"litert/linear_relu/{v}" for v in convert.TFLITE_VARIANTS + ["onnx_fp32"]} <= ids
     assert {"litert/signature_model/classify", "litert/signature_model/embed"} <= ids
+    assert {"litert/linear_relu/fp32+sentis_fp16", "litert/linear_relu/fp32+sentis_uint8"} <= ids
     for e in entries:
         assert e.export_ok, (e.id, e.export_error)
         assert "litert" in e.references or e.format == "onnx"
@@ -106,3 +107,10 @@ def test_generate_subset(tmp_path):
     assert io.outputs[0].quant_scale > 0
     sig = next(e for e in entries if e.id == "litert/signature_model/embed")
     assert sig.signature == "embed"
+
+
+def test_efficientnet_lite0_random_init_is_not_degenerate():
+    """Random init + identity BN statistics made the output collapse to ~1e-11; BN is calibrated on random data."""
+    spec = models.ZOO["efficientnet_lite0"]
+    y = spec.build()(spec.example_input(), training=False).numpy()
+    assert y.std() > 1e-2, y.std()

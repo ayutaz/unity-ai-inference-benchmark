@@ -141,6 +141,44 @@ def write_csv(rows: list[dict], path: Path) -> None:
         w.writerows(rows)
 
 
+def markdown_report(models: list[dict], runs: list[dict], label: str) -> str:
+    """Per-track tables: import / load, CPU + GPU latency and numerical error, failures with their messages."""
+    out = [f"# Unity {label} results", ""]
+    su = success_summary(models, runs)
+    out += [f"- import ok: {su['import']['ok']}/{su['import']['total']}"]
+    for b, d in su["inference"].items():
+        out += [
+            f"- {b} inference ok: {d['ok']}/{d['total']}" + (f" (skipped {d['skipped']})" if d.get("skipped") else "")
+        ]
+    run_by = {}
+    for r in runs:
+        if r["input"] == "b1":
+            run_by.setdefault(r["id"], {})[r["backend"]] = r
+    for track in sorted({m["track"] for m in models}):
+        ref = "keras" if track == "litert" else "pytorch"
+        rows = []
+        for m in (m for m in models if m["track"] == track):
+            cpu = run_by.get(m["id"], {}).get("CPU", {})
+            gpu = run_by.get(m["id"], {}).get("GPUCompute", {})
+            rows.append({
+                "id": m["id"], "import": m["import_ok"], "import_ms": m["import_p50_ms"], "load_ms": m["load_p50_ms"],
+                "layers": m["layer_count"], "sentis_MB": (m["sentis_bytes"] or 0) / MB if m["sentis_bytes"] else None,
+                "cpu": cpu.get("status", "-"), "cpu_p50_ms": cpu.get("resident_p50_ms"), "cpu_e2e_p50_ms": cpu.get("e2e_p50_ms"),
+                "gpu": gpu.get("status", "-"), "gpu_p50_ms": gpu.get("resident_p50_ms"),
+                f"maxabs_vs_{ref}": cpu.get(f"maxabs_{ref}"), "top1": cpu.get(f"top1_{ref}"),
+            })  # fmt: skip
+        out += ["", f"## {track}", "", markdown_table(rows, list(rows[0]) if rows else [])]
+        fails = [
+            (m["id"], "import", m["import_error"]) for m in models if m["track"] == track and m["import_ok"] is False
+        ]
+        fails += [(r["id"], f"{r['backend']} {r['input']}", r["error"]) for r in runs
+                  if r["track"] == track and r["status"] == "failed"]  # fmt: skip
+        if fails:
+            out += ["", f"### {track}: failures", "", markdown_table(
+                [{"id": i, "stage": st, "error": e[:300]} for i, st, e in fails], ["id", "stage", "error"])]  # fmt: skip
+    return "\n".join(out) + "\n"
+
+
 # ----------------------------------------------------------------------------------------------- figures
 def grouped_barh(categories: list[str], series: dict[str, list[float | None]], title: str, xlabel: str, path: Path,
                  log: bool = False, value_fmt: str = "{:.3g}", caveat: str = "") -> Path:  # fmt: skip
@@ -307,6 +345,7 @@ def main(argv=None) -> None:
         write_csv(mrows, a.out / "summary" / f"models_{label}.csv")
         write_csv(rrows, a.out / "summary" / f"runs_{label}.csv")
         figs = figures(rrows, mrows, native, a.out / "figures", label)
+        (a.out / "summary" / f"report_{label}.md").write_text(markdown_report(mrows, rrows, label), encoding="utf-8")
         summary[label] = {"source": str(p.relative_to(paths.REPO)) if p.is_relative_to(paths.REPO) else str(p),
                           "environment": rep.get("environment"), "success": success_summary(mrows, rrows),
                           "figures": [str(f.relative_to(a.out)) for f in figs]}  # fmt: skip

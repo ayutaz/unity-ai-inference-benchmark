@@ -115,6 +115,8 @@ def test_generate_small_subset_writes_manifest(tmp_path):
         "pytorch/linear_relu/fp32_dynamic",
         "pytorch/linear_relu/fp16",
         "pytorch/linear_relu/onnx_fp32",
+        "pytorch/linear_relu/fp32_static+sentis_fp16",
+        "pytorch/linear_relu/fp32_static+sentis_uint8",
     }
     for e in m.entries:
         assert e.export_ok, e.export_error

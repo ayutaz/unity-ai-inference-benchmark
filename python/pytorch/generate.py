@@ -17,7 +17,7 @@ import onnxruntime as ort
 import torch
 
 from common import manifest, npyio, paths
-from common.manifest import ModelEntry, TensorSpec
+from common.manifest import ModelEntry, TensorSpec, sentis_quantized_variants
 from pytorch import export, models, probes
 
 VARIANTS = [
@@ -238,7 +238,10 @@ def generate(
     entries: list[ModelEntry] = []
     for n in names:
         print(f"[pytorch] {n}", flush=True)
-        entries += _model_entries(models.ZOO[n], variants, Path(models_root), Path(data_root), asset_prefix)
+        new = _model_entries(models.ZOO[n], variants, Path(models_root), Path(data_root), asset_prefix)
+        entries += new + [
+            q for e in new if e.variant == "fp32_static" and e.export_ok for q in sentis_quantized_variants(e)
+        ]
     if include_probes:
         for pn in probe_names or list(probes.PROBES):
             print(f"[pytorch] probe {pn}", flush=True)

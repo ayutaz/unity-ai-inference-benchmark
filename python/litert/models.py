@@ -113,7 +113,22 @@ def _efficientnet_lite0():
     h = layers.BatchNormalization()(h)
     h = layers.ReLU(6.0)(h)
     h = layers.GlobalAveragePooling2D()(h)
-    return keras.Model(x, layers.Dense(1000)(h), name="efficientnet_lite0")
+    m = keras.Model(x, layers.Dense(1000)(h), name="efficientnet_lite0")
+    calibrate_batchnorm(m, (224, 224, 3))
+    return m
+
+
+def calibrate_batchnorm(model: keras.Model, input_shape, n: int = 8) -> None:
+    """Data-dependent init: set each BatchNormalization's moving statistics to the per-channel mean / variance of its
+    input on random data, in graph order. Without it a deep random-init net with identity BN statistics collapses."""
+    x = rng(SEED, f"bn-calib/{model.name}").standard_normal((n, *input_shape)).astype(np.float32)
+    for layer in model.layers:
+        if not isinstance(layer, layers.BatchNormalization):
+            continue
+        a = keras.Model(model.inputs, layer.input)(x, training=False).numpy()
+        axes = tuple(range(a.ndim - 1))
+        gamma, beta, _, _ = layer.get_weights()
+        layer.set_weights([gamma, beta, a.mean(axis=axes), a.var(axis=axes) + 1e-3])
 
 
 ZOO: dict[str, KerasSpec] = {
@@ -128,6 +143,6 @@ ZOO: dict[str, KerasSpec] = {
                   pretrained="keras.applications.MobileNetV3Small(weights='imagenet', include_preprocessing=False)",
                   tags=["pretrained"]),
         KerasSpec("efficientnet_lite0", _efficientnet_lite0, (224, 224, 3), "classification",
-                  notes="EfficientNet-Lite0 topology (ReLU6, no SE), random init seed 42"),
+                  notes="EfficientNet-Lite0 topology (ReLU6, no SE), random init seed 42, BN statistics calibrated on random data"),
     ]
 }  # fmt: skip

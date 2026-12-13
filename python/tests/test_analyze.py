@@ -87,3 +87,11 @@ def test_markdown_table():
     lines = md.splitlines()
     assert lines[0] == "| a | b |" and lines[1] == "|---|---|"
     assert lines[2] == "| 1 | 0.1235 |" and lines[3] == "| 2 | - |"
+
+
+def test_markdown_report_sections(report_file):
+    rep = analyze.load_report(report_file)
+    md = analyze.markdown_report(analyze.model_rows(rep), analyze.run_rows(rep), "editor")
+    assert "## pytorch" in md
+    assert "pytorch/mlp/fp32_static" in md and "boom is not supported" in md
+    assert "skipped" in md  # GPU rows are reported as skipped, never with numbers

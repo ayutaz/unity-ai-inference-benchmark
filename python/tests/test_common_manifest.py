@@ -85,3 +85,18 @@ class TestNpy:
         header = raw[10 : 10 + int.from_bytes(raw[8:10], "little")].decode("latin1")
         assert "'<f4'" in header and "'fortran_order': False" in header
         np.testing.assert_array_equal(np.load(p), a)
+
+
+def test_sentis_quantized_variants_share_asset_and_references():
+    from common.manifest import ModelEntry, TensorSpec, sentis_quantized_variants
+
+    base = ModelEntry(id="litert/mlp/fp32", track="litert", model="mlp", variant="fp32", format="tflite",
+                      precision="fp32", asset_path="Assets/Models/litert/mlp/fp32.tflite",
+                      inputs=[TensorSpec("input", [1, 64], "float32", "x.npy")], references={"keras": ["k.npy"]})  # fmt: skip
+    vs = sentis_quantized_variants(base)
+    assert [v.id for v in vs] == ["litert/mlp/fp32+sentis_fp16", "litert/mlp/fp32+sentis_uint8"]
+    assert [v.sentis_quantize for v in vs] == ["Float16", "Uint8"]
+    assert all(v.asset_path == base.asset_path and v.references == base.references for v in vs)
+    assert vs[1].precision == "sentis_uint8" and vs[1].category == "model"
+    vs[0].references["x"] = ["y"]
+    assert "x" not in base.references  # deep copies
