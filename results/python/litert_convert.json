@@ -10,13 +10,13 @@
     "platform": "Windows-11-10.0.22631-SP0",
     "seed": 42
   },
-  "total_seconds": 214.95787379995454,
+  "total_seconds": 267.0977775999345,
   "entries": [
     {
       "id": "litert/linear_relu/fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.5698401998961344,
+      "convert_time_s": 0.6887326000723988,
       "file_size_bytes": 1452,
       "ops": [
         "FULLY_CONNECTED"
@@ -30,7 +30,7 @@
       "id": "litert/linear_relu/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.6886228999355808,
+      "convert_time_s": 0.6344704000512138,
       "file_size_bytes": 1464,
       "ops": [
         "DEQUANTIZE",
@@ -46,7 +46,7 @@
       "id": "litert/linear_relu/dynamic_range",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.1864364999346435,
+      "convert_time_s": 0.1345625000540167,
       "file_size_bytes": 1452,
       "ops": [
         "FULLY_CONNECTED"
@@ -60,7 +60,7 @@
       "id": "litert/linear_relu/int8_float_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.18921540002338588,
+      "convert_time_s": 0.2284637000411749,
       "file_size_bytes": 1592,
       "ops": [
         "DEQUANTIZE",
@@ -79,7 +79,7 @@
       "id": "litert/linear_relu/int8_int8_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.16425409994553775,
+      "convert_time_s": 0.16754039993975312,
       "file_size_bytes": 1272,
       "ops": [
         "FULLY_CONNECTED"
@@ -93,7 +93,7 @@
       "id": "litert/linear_relu/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 2.444205299951136,
+      "convert_time_s": 2.383910999982618,
       "file_size_bytes": 905,
       "ops": [
         "MatMul",
@@ -103,10 +103,38 @@
       "static_unsupported": []
     },
     {
+      "id": "litert/linear_relu/fp32+sentis_fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.6887326000723988,
+      "file_size_bytes": 1452,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/linear_relu/fp32+sentis_uint8",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.6887326000723988,
+      "file_size_bytes": 1452,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT32"
+      ],
+      "static_unsupported": []
+    },
+    {
       "id": "litert/mlp/fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.5762785000260919,
+      "convert_time_s": 0.4880723000969738,
       "file_size_bytes": 104828,
       "ops": [
         "FULLY_CONNECTED"
@@ -120,7 +148,7 @@
       "id": "litert/mlp/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.2140267000067979,
+      "convert_time_s": 0.1437281999969855,
       "file_size_bytes": 53608,
       "ops": [
         "DEQUANTIZE",
@@ -136,7 +164,7 @@
       "id": "litert/mlp/dynamic_range",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.20572029997128993,
+      "convert_time_s": 0.1846909000305459,
       "file_size_bytes": 30568,
       "ops": [
         "FULLY_CONNECTED"
@@ -151,7 +179,7 @@
       "id": "litert/mlp/int8_float_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.2959024999290705,
+      "convert_time_s": 0.1600112000014633,
       "file_size_bytes": 31000,
       "ops": [
         "DEQUANTIZE",
@@ -170,7 +198,7 @@
       "id": "litert/mlp/int8_int8_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.22317340003792197,
+      "convert_time_s": 0.2082339000189677,
       "file_size_bytes": 30672,
       "ops": [
         "FULLY_CONNECTED"
@@ -184,7 +212,7 @@
       "id": "litert/mlp/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.153608400025405,
+      "convert_time_s": 0.10342679999303073,
       "file_size_bytes": 104165,
       "ops": [
         "MatMul",
@@ -194,10 +222,38 @@
       "static_unsupported": []
     },
     {
+      "id": "litert/mlp/fp32+sentis_fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.4880723000969738,
+      "file_size_bytes": 104828,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mlp/fp32+sentis_uint8",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.4880723000969738,
+      "file_size_bytes": 104828,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT32"
+      ],
+      "static_unsupported": []
+    },
+    {
       "id": "litert/cnn/fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.9477432999992743,
+      "convert_time_s": 0.8952572999987751,
       "file_size_bytes": 100892,
       "ops": [
         "CONV_2D",
@@ -215,7 +271,7 @@
       "id": "litert/cnn/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.40092530008405447,
+      "convert_time_s": 0.2844931000145152,
       "file_size_bytes": 54188,
       "ops": [
         "CONV_2D",
@@ -235,7 +291,7 @@
       "id": "litert/cnn/dynamic_range",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.39690920000430197,
+      "convert_time_s": 0.35726590000558645,
       "file_size_bytes": 33000,
       "ops": [
         "CONV_2D",
@@ -254,7 +310,7 @@
       "id": "litert/cnn/int8_float_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.4879430999280885,
+      "convert_time_s": 0.40987329999916255,
       "file_size_bytes": 32104,
       "ops": [
         "CONV_2D",
@@ -277,7 +333,7 @@
       "id": "litert/cnn/int8_int8_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.47736349992919713,
+      "convert_time_s": 0.4281885999953374,
       "file_size_bytes": 31784,
       "ops": [
         "CONV_2D",
@@ -295,7 +351,7 @@
       "id": "litert/cnn/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.28132280008867383,
+      "convert_time_s": 0.22478470008354634,
       "file_size_bytes": 99190,
       "ops": [
         "Conv",
@@ -310,10 +366,46 @@
       "static_unsupported": []
     },
     {
+      "id": "litert/cnn/fp32+sentis_fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.8952572999987751,
+      "file_size_bytes": 100892,
+      "ops": [
+        "CONV_2D",
+        "FULLY_CONNECTED",
+        "MAX_POOL_2D",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/cnn/fp32+sentis_uint8",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.8952572999987751,
+      "file_size_bytes": 100892,
+      "ops": [
+        "CONV_2D",
+        "FULLY_CONNECTED",
+        "MAX_POOL_2D",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
       "id": "litert/mobilenet_v2/fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 10.693579599959776,
+      "convert_time_s": 14.177634999970905,
       "file_size_bytes": 14008720,
       "ops": [
         "ADD",
@@ -333,7 +425,7 @@
       "id": "litert/mobilenet_v2/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.519692600006238,
+      "convert_time_s": 7.6187876999611035,
       "file_size_bytes": 7067876,
       "ops": [
         "ADD",
@@ -355,7 +447,7 @@
       "id": "litert/mobilenet_v2/dynamic_range",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 5.13608770002611,
+      "convert_time_s": 8.439208999974653,
       "file_size_bytes": 3822808,
       "ops": [
         "ADD",
@@ -376,7 +468,7 @@
       "id": "litert/mobilenet_v2/int8_float_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 18.13043070002459,
+      "convert_time_s": 26.321444100001827,
       "file_size_bytes": 4029152,
       "ops": [
         "ADD",
@@ -401,7 +493,7 @@
       "id": "litert/mobilenet_v2/int8_int8_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 17.33806390000973,
+      "convert_time_s": 23.246329899993725,
       "file_size_bytes": 4028728,
       "ops": [
         "ADD",
@@ -421,8 +513,8 @@
       "id": "litert/mobilenet_v2/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 9.080867699929513,
-      "file_size_bytes": 14022403,
+      "convert_time_s": 9.263128499966115,
+      "file_size_bytes": 14022475,
       "ops": [
         "Add",
         "Clip",
@@ -439,10 +531,50 @@
       "static_unsupported": []
     },
     {
+      "id": "litert/mobilenet_v2/fp32+sentis_fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 14.177634999970905,
+      "file_size_bytes": 14008720,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v2/fp32+sentis_uint8",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 14.177634999970905,
+      "file_size_bytes": 14008720,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
       "id": "litert/mobilenet_v3_small/fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 8.98384260002058,
+      "convert_time_s": 14.413959600031376,
       "file_size_bytes": 10209576,
       "ops": [
         "ADD",
@@ -464,7 +596,7 @@
       "id": "litert/mobilenet_v3_small/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.262289899983443,
+      "convert_time_s": 4.730245299986564,
       "file_size_bytes": 5168400,
       "ops": [
         "ADD",
@@ -488,7 +620,7 @@
       "id": "litert/mobilenet_v3_small/dynamic_range",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.3216481999261305,
+      "convert_time_s": 5.274342600023374,
       "file_size_bytes": 2769696,
       "ops": [
         "ADD",
@@ -511,7 +643,7 @@
       "id": "litert/mobilenet_v3_small/int8_float_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 11.212849400006235,
+      "convert_time_s": 10.863273199996911,
       "file_size_bytes": 2896112,
       "ops": [
         "ADD",
@@ -538,7 +670,7 @@
       "id": "litert/mobilenet_v3_small/int8_int8_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 9.19542550004553,
+      "convert_time_s": 11.817556999973021,
       "file_size_bytes": 2895672,
       "ops": [
         "ADD",
@@ -560,8 +692,8 @@
       "id": "litert/mobilenet_v3_small/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 10.684566299896687,
-      "file_size_bytes": 10219570,
+      "convert_time_s": 10.003878199961036,
+      "file_size_bytes": 10220623,
       "ops": [
         "Add",
         "Clip",
@@ -578,11 +710,55 @@
       "static_unsupported": []
     },
     {
+      "id": "litert/mobilenet_v3_small/fp32+sentis_fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 14.413959600031376,
+      "file_size_bytes": 10209576,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "HARD_SWISH",
+        "MEAN",
+        "MUL",
+        "RESHAPE",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v3_small/fp32+sentis_uint8",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 14.413959600031376,
+      "file_size_bytes": 10209576,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "HARD_SWISH",
+        "MEAN",
+        "MUL",
+        "RESHAPE",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
       "id": "litert/efficientnet_lite0/fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 10.140009099966846,
-      "file_size_bytes": 18482032,
+      "convert_time_s": 10.729460999951698,
+      "file_size_bytes": 18572760,
       "ops": [
         "ADD",
         "CONV_2D",
@@ -600,8 +776,8 @@
       "id": "litert/efficientnet_lite0/fp16",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 4.6946619000518695,
-      "file_size_bytes": 9267588,
+      "convert_time_s": 4.932474599918351,
+      "file_size_bytes": 9344872,
       "ops": [
         "ADD",
         "CONV_2D",
@@ -621,8 +797,8 @@
       "id": "litert/efficientnet_lite0/dynamic_range",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 5.0284276000456885,
-      "file_size_bytes": 4925840,
+      "convert_time_s": 5.649554300005548,
+      "file_size_bytes": 5016528,
       "ops": [
         "ADD",
         "CONV_2D",
@@ -641,8 +817,8 @@
       "id": "litert/efficientnet_lite0/int8_float_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 23.378330099978484,
-      "file_size_bytes": 5178544,
+      "convert_time_s": 21.74792300001718,
+      "file_size_bytes": 5242152,
       "ops": [
         "ADD",
         "CONV_2D",
@@ -665,8 +841,8 @@
       "id": "litert/efficientnet_lite0/int8_int8_io",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 24.75152009993326,
-      "file_size_bytes": 5178112,
+      "convert_time_s": 22.609296799986623,
+      "file_size_bytes": 5241712,
       "ops": [
         "ADD",
         "CONV_2D",
@@ -684,8 +860,8 @@
       "id": "litert/efficientnet_lite0/onnx_fp32",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 9.410527399973944,
-      "file_size_bytes": 18479316,
+      "convert_time_s": 9.09363839996513,
+      "file_size_bytes": 18592017,
       "ops": [
         "Add",
         "Clip",
@@ -700,10 +876,48 @@
       "static_unsupported": []
     },
     {
+      "id": "litert/efficientnet_lite0/fp32+sentis_fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 10.729460999951698,
+      "file_size_bytes": 18572760,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/efficientnet_lite0/fp32+sentis_uint8",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 10.729460999951698,
+      "file_size_bytes": 18572760,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
       "id": "litert/signature_model/default",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3787232000613585,
+      "convert_time_s": 0.5646061999723315,
       "file_size_bytes": 2536,
       "ops": [
         "FULLY_CONNECTED",
@@ -716,7 +930,7 @@
       "id": "litert/signature_model/classify",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3787232000613585,
+      "convert_time_s": 0.5646061999723315,
       "file_size_bytes": 2536,
       "ops": [
         "FULLY_CONNECTED",
@@ -729,7 +943,7 @@
       "id": "litert/signature_model/embed",
       "export_ok": true,
       "export_error": "",
-      "convert_time_s": 0.3787232000613585,
+      "convert_time_s": 0.5646061999723315,
       "file_size_bytes": 2536,
       "ops": [
         "FULLY_CONNECTED",

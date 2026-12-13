@@ -18,7 +18,7 @@ Keras 3 のモデルを `model.export(format="tf_saved_model")` で SavedModel �
 | `fp32+sentis_fp16` / `fp32+sentis_uint8` | `fp32` を読み込んだ後に Sentis の `ModelQuantizer.QuantizeWeights` | Sentis 側の重みのみ量子化 |
 | `onnx_fp32` | 同じ Keras モデルを tf2onnx（opset 17） | — |
 
-`linear_relu` の `dynamic_range` は重み（16×8=128 要素）が小さく、TFLiteConverter が量子化を省くため FLOAT32 のままになる。
+`linear_relu` の `dynamic_range` は変換後のテンソル型が FLOAT32 のみで、INT8 の重みを含まない（重みが 16×8=128 要素と小さく、TFLiteConverter が量子化しなかったと考えられる）。
 
 ## シグネチャ選択の制限（実機で確認）
 

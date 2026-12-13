@@ -1,0 +1,51 @@
+{
+  "editor": {
+    "source": "results\\raw\\unity_editor_20261213_122744.json",
+    "environment": {
+      "timestampUtc": "2026-12-13T03:29:18.1772380Z",
+      "runner": "editor",
+      "unityVersion": "6000.7.0f1",
+      "sentisVersion": "2.6.1",
+      "platform": "WindowsEditor",
+      "scriptingBackend": "Mono",
+      "isDevelopmentBuild": true,
+      "graphicsDeviceType": "Direct3D11",
+      "graphicsDeviceName": "Microsoft Basic Render Driver",
+      "graphicsMemoryMB": 32724,
+      "processorType": "AMD Ryzen 9 5900X 12-Core Processor ",
+      "processorCount": 24,
+      "systemMemoryMB": 65448,
+      "operatingSystem": "Windows 11  (10.0.22631)",
+      "supportsComputeShaders": true,
+      "supportsGpuRecorder": true,
+      "hardwareGpu": false
+    },
+    "success": {
+      "import": {
+        "ok": 104,
+        "total": 132
+      },
+      "inference": {
+        "CPU": {
+          "ok": 102,
+          "total": 104
+        },
+        "GPUCompute": {
+          "ok": 0,
+          "total": 0,
+          "skipped": 104
+        }
+      }
+    },
+    "figures": [
+      "figures\\latency_pytorch_CPU_editor.png",
+      "figures\\size_pytorch_editor.png",
+      "figures\\import_pytorch_editor.png",
+      "figures\\error_pytorch_editor.png",
+      "figures\\latency_litert_CPU_editor.png",
+      "figures\\size_litert_editor.png",
+      "figures\\import_litert_editor.png",
+      "figures\\error_litert_editor.png"
+    ]
+  }
+}

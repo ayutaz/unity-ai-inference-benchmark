@@ -76,6 +76,15 @@
 - Full INT8（Float 入出力）: 入口に `QUANTIZE` が入るため非対応演算子エラーの見込み。
 - Full INT8（INT8 入出力）: `QUANTIZE` は入らないが、量子化演算を整数のまま扱えない可能性。
 
+→ 実測（Editor, CPU。詳細は [`docs/litert/README.md`](litert/README.md)）:
+
+| 予想 | 実測 |
+|---|---|
+| FP16 は動くが速くならない | 6 モデルすべてインポート・推論でき、インポート後のサイズは FP32 と同じ（float32 に展開）。予想どおり |
+| DRQ は型検証で失敗 or 誤った値 | 変換後も INT8 テンソルを含まない（TFLiteConverter が量子化しなかった）`linear_relu` 以外は失敗。`FULLY_CONNECTED: ... not supported with type Int` でインポート失敗（mlp, mobilenet_v2, efficientnet_lite0）、またはインポートは通り推論時に `Conv.Execute` で NullReferenceException（cnn, mobilenet_v3_small） |
+| Full INT8（float I/O）は `QUANTIZE` で失敗 | 全モデルで `Model contains unsupported operator(s): QUANTIZE`。予想どおり |
+| Full INT8（int8 I/O）は扱えない可能性 | 全モデルでインポート失敗（`FULLY_CONNECTED ... type Int`、MobileNetV3 は `MUL` 変換中の NullReferenceException） |
+
 ## 4. ONNX インポートとの違い（ソース・ドキュメント）
 
 | 観点 | ONNX | PyTorch (.pt2) | LiteRT (.tflite) |
