@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    ignore:
+      # Pinned on purpose: Sentis 2.6.1 TorchModelConverter targets torch 2.9.1 (m_SupportedTorchVersion).
+      # Newer torch is checked weekly by .github/workflows/torch-compat.yml instead of being upgraded here.
+      # See docs/pytorch-export/README.md "torch のバージョン固定とセキュリティ勧告".
+      - dependency-name: torch
+      - dependency-name: torchvision
+      # Converter toolchain versions are part of the measured environment; bump them deliberately.
+      - dependency-name: tensorflow
+      - dependency-name: keras
+      - dependency-name: ai-edge-litert
+      - dependency-name: tf2onnx

@@ -1,0 +1,46 @@
+name: torch-compat
+
+# Exports the PyTorch zoo + op probes with the pinned torch (2.9.1, what Sentis 2.6.1 targets) and with the newest
+# torch, then diffs the Core ATen op sets against Sentis' supported operator list (static check, no Unity).
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      torch_spec:
+        description: "torch requirement for the 'latest' run"
+        default: "torch>2.9.1"
+
+jobs:
+  compat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: pinned torch
+        run: uv run --no-sync python -m pytorch.compat --out compat/pinned.json
+      - name: newest torch (CPU wheels, layered over the project env)
+        run: >
+          uv run --no-sync --with "${{ inputs.torch_spec || 'torch>2.9.1' }}"
+          --index pytorch-cpu=https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+          python -m pytorch.compat --out compat/latest.json --baseline compat/pinned.json
+      - name: summary
+        run: |
+          uv run --no-sync python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open("compat/latest.json"))
+          print(f"## torch {r['torch']} vs pinned {r['diff_vs_baseline']['baseline_torch']} (Sentis targets {r['sentis_supported_torch']})\n")
+          print("| kind | name | export ok | unsupported by Sentis | added ops | removed ops |\n|---|---|---|---|---|---|")
+          for s in ("models", "probes"):
+              for k, v in r[s].items():
+                  d = r["diff_vs_baseline"].get(s, {}).get(k, {})
+                  print(f"| {s} | {k} | {v['ok']} | {', '.join(v['unsupported']) or '-'} | {', '.join(d.get('added_ops', [])) or '-'} | {', '.join(d.get('removed_ops', [])) or '-'} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: torch-compat
+          path: compat/
