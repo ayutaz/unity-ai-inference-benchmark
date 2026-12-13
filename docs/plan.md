@@ -96,7 +96,7 @@ results/  raw(JSON) → 集計(CSV/MD) → グラフ(PNG)
   - [x] 5.4 Unity: Player ビルド・Player 実行入口
 - [x] 6. PyTorch: モデル生成（83 エントリ、export 成功 81。Sentis 量子化バリアントを含む）
 - [x] 7. LiteRT: モデル生成（51 エントリ、FP32/FP16/DRQ/INT8×2、シグネチャ、Sentis 量子化バリアント）
-- [x] 7.1 ネイティブ基準（LiteRT Interpreter / ONNX Runtime / torch.export）`common.native_bench`
+- [x] 7.1 ネイティブ基準の計測スクリプト `common.native_bench`（実装・テスト済み。全件計測は今回スキップ）
 - [x] 8. Unity Editor ベンチマーク（134 エントリ。インポート 104/132、CPU 推論 102/104。GPU は下記の理由で未計測）
 - [ ] 9. Standalone Player ベンチマーク
 - [x] 10. 結果分析・グラフ生成（`common.analyze`）

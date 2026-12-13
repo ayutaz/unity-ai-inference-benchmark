@@ -300,7 +300,8 @@ Uint8 はテンソル全体で 1 つのスケールを使う線形量子化な�
 （Float16 は `ModelStorage.GetTensor` で `KeyNotFoundException`、Uint8 は `DequantizeUint8.Execute` で `NullReferenceException`）。
 公式ドキュメントの手順どおり `ModelWriter.Save` → `ModelLoader.Load` を挟むと正しく動きます。
 
-<!-- RESULTS:native -->
+> 今回は PyTorch（torch.export の `.module()`）や ONNX Runtime をネイティブで実行したときの推論時間は計測していません。
+> 本記事の推論時間はすべて Unity（Sentis）上の値で、比較は Sentis 内での `.pt2` と `.onnx` の比較です。
 
 ## GPU（GPUCompute）について
 
