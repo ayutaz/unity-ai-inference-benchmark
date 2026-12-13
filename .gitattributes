@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.npy binary
+*.pt2 binary
+*.tflite binary
+*.onnx binary
+*.ps1 text eol=crlf

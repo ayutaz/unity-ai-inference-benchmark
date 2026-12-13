@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Generated models / data (regenerate with scripts/)
+/artifacts/
+/UnityProject/Assets/Models/*
+!/UnityProject/Assets/Models/README.md
+!/UnityProject/Assets/Models/README.md.meta
+/UnityProject/Assets/StreamingAssets/bench/
+/UnityProject/Assets/StreamingAssets/bench.meta
+/UnityProject/Assets/Resources/UAIB/ModelRegistry.asset*
+/builds/
+/logs/
+
+# Unity
+/UnityProject/[Ll]ibrary/
+/UnityProject/[Tt]emp/
+/UnityProject/[Oo]bj/
+/UnityProject/[Bb]uild/
+/UnityProject/[Bb]uilds/
+/UnityProject/[Ll]ogs/
+/UnityProject/[Uu]ser[Ss]ettings/
+/UnityProject/*.csproj
+/UnityProject/*.sln
+/UnityProject/*.slnx
+/UnityProject/.vs/
+/UnityProject/.idea/
+/UnityProject/*.pidb.meta
+/UnityProject/*.pdb.meta
+/UnityProject/*.mdb.meta
+/UnityProject/sysinfo.txt
+/UnityProject/crashlytics-build.properties
+
+# raw results of unity test runner
+/results/tmp/
