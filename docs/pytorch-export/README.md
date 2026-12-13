@@ -21,6 +21,7 @@ torch.export.save(ep, "model.pt2")
 | `fp32_static` | 固定形状 |
 | `fp32_dynamic` | batch を `Dim("batch", 1..16)` で動的化 |
 | `fp32_dynamic_seq` | 系列長を動的化（LSTM / Transformer） |
+| `fp32_dynamic_nosym` / `fp32_dynamic_seq_nosym` | `export.patch_for_dynamic_shapes` で `sym_size` / `_operator.*` が出ない書き方に置き換えてから動的化 |
 | `fp16` / `bf16` | `model.half()` / `model.bfloat16()` を export（入力は float32 で渡す） |
 | `onnx_fp32*` | 同じ重みを `torch.onnx.export(dynamo=True)` で ONNX 化（比較対象） |
 | `probe_*/raw` と `/workaround` | Sentis が未対応・制限ありと明記している op の最小モデルと回避策 |
@@ -74,6 +75,25 @@ model.avgpool = GlobalMeanPool(keepdim=False)   # ヘッドだけ 2 次元に。
 ```
 
 実装は [`export.patch_global_pool`](../../python/pytorch/export.py)、バリアント名は `fp32_dynamic_nosym`。
+
+### 回避策: Transformer と LSTM
+
+`sym_size` / `_operator.mul` を生む処理と、その置き換え（実装は `python/pytorch/export.py`）:
+
+| 処理 | Core ATen での形 | 置き換え |
+|---|---|---|
+| 3 次元入力の `nn.Linear` | `view(B*S, E)` → `mm` → `view(B, S, D)` | kernel 1 の `conv1d`（`TokenLinear`） |
+| `nn.MultiheadAttention` の head 分割 | `view(S, B*H, D)` | head ごとの射影 + `bmm` + `cat`（`HeadwiseSelfAttention`） |
+| `nn.LSTM` | `zeros(B, H)`、`stack` → `cat` + `view` | 時刻ごとの 2 次元 `addmm`、初期状態なし、`unsqueeze` + `cat`（`UnrolledLSTM`） |
+
+| model / 動的にした次元 | レイヤー数 | CPU p50 Editor | CPU p50 Player | PyTorch との最大誤差 |
+|---|---|---|---|---|
+| transformer / batch | 123 → 111 | 3.1 → 3.0 ms | 1.37 → 1.67 ms | 1.5e-7 以下 |
+| transformer / 系列長 | 123 → 111 | 3.1 → 3.1 ms | 1.37 → 1.72 ms | 5.2e-8 |
+| lstm / batch | 765 → 670 | 14.4 → 11.3 ms | 5.2 → 3.5 ms | 1.9e-8 以下 |
+
+LSTM の系列長は、時刻のループが展開されて定数に特殊化されるため、回避策でも動的にできない（`torch.export` で失敗）。
+静的チェック（`export.exported_ops`）は `_operator.*`（`getitem` を除く）も報告するので、Unity に入れる前に検出できる。
 
 ## 計測結果（Unity Editor, CPU）
 

@@ -47,9 +47,10 @@ Unity Editor: `C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe`
 - Unity の Mono では `GC.GetAllocatedBytesForCurrentThread()` が常に 0。GC Alloc は `ProfilerRecorder("GC Allocated In Frame")` の同一フレーム内差分で測る。
 - VRAM が枯渇していると D3D11/D3D12 のハードウェアデバイス作成が `0x8007000E` で失敗し、Unity は Microsoft Basic Render Driver（WARP）にフォールバックする。ログの `Renderer:` 行を必ず確認する。`MemoryProbe.HasHardwareGpu` が false の場合 GPU 計測はスキップされる。
 - `-nographics` を付けると GPUCompute が使えない。
-- torch.export: LSTM は Core ATen 分解でループ展開されるため系列長を動的にできない。ONNX エクスポーターの動的 batch は `min=2` が必要な場合がある。
+- torch.export: LSTM は Core ATen 分解でループ展開されるため系列長を動的にできない。動的形状は `sym_size.int`（名前付き出力）と `_operator.*` が Sentis で拒否される。回避策は `export.patch_for_dynamic_shapes`（バリアント `*_nosym`）。ONNX エクスポーターの動的 batch は `min=2` が必要な場合がある。
 - Sentis の `.pt2` / `.tflite` インポーターは ONNX と違い動的次元を固定値に上書きする設定がない。
 - `pytorch.generate` / `litert.generate` は manifest をトラック単位で置き換える（`--models` で一部だけ生成すると他が消える）。
+- 一部だけ再計測するときは `bench --filter ... --out results/raw/patch_<name>_editor.json`（Player は `_player.json`）。`common.analyze` は本計測より新しい `patch_*` を id 単位で重ねる（計測条件が違うと拒否）。
 - Sentis の LiteRT インポーターは Subgraph#0 しか変換しない。2 つ目以降のシグネチャを選ぶと誤った出力が警告だけで返る。
 - torch は Sentis 2.6.1 の対応版 2.9.1 に固定（Dependabot から除外）。新しい torch は `torch-compat` ワークフローで静的に確認する。
 - Unity 実行中（batchmode 含む）は同じプロジェクトで別の Unity CLI を起動できない（プロジェクトロック）。

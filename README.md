@@ -21,7 +21,7 @@ Unity 6.7 + **Sentis 2.6.1**（`com.unity.ai.inference`）で、ONNX を経由�
 | 項目 | 結果 |
 |---|---|
 | `.pt2`（静的形状） | 7 モデルすべてでインポート・推論に成功。PyTorch との最大絶対誤差は 1e-8〜1e-5 |
-| `.pt2`（動的 batch） | `sym_size.int` / `_operator.mul` が未対応で、ほぼ失敗する。グローバルプールを `mean` に置き換えれば CNN / ResNet18 / MobileNetV3 は動く |
+| `.pt2`（動的形状） | `sym_size.int` / `_operator.mul` が未対応で、そのままではほぼ失敗する。形状計算が出ない書き方に置き換えれば、CNN / ResNet18 / MobileNetV3 / LSTM / Transformer の動的 batch と Transformer の動的系列長が動く（PyTorch と一致） |
 | `.pt2` の速度 | ONNX と同程度か遅い。LSTM は時間方向に展開されるため（765 レイヤー）約 7 倍遅い |
 | `.tflite` FP32 / FP16 | 6 モデルすべてで成功。LiteRT との最大絶対誤差は 1e-5 以下。FP16 の重みは float32 に展開される |
 | `.tflite` 量子化（DRQ / INT8） | 量子化パラメータを扱えず、ほぼすべて失敗する（インポートで失敗、または推論時に NRE） |
