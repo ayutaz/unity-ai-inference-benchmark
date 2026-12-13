@@ -1,0 +1,319 @@
+"""Flatten Unity / native benchmark JSON into CSV + Markdown tables and draw figures.
+
+Usage: uv run python -m common.analyze [--editor results/raw/unity_editor_X.json] [--player results/raw/unity_player_X.json]
+       (defaults: the newest files in results/raw)
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+
+from common import paths
+
+MB = 2**20
+REFERENCES = ["pytorch", "onnxruntime", "keras", "litert", "pytorch_fp16", "pytorch_bf16"]
+# reference palette (dataviz skill), categorical slots in fixed order; validated light-mode, relief = value labels + tables
+SERIES_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
+
+
+def load_report(path: str | Path) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _p(lat, key="p50"):
+    if not lat or not lat.get("available", True) or not lat.get("n"):
+        return None
+    return lat.get(key)
+
+
+def model_rows(report: dict) -> list[dict]:
+    env = report.get("environment", {})
+    rows = []
+    for m in report.get("models", []):
+        imp = m.get("import") or {}
+        g = m.get("graph") or {}
+        hist = g.get("layerHistogram") or []
+        rows.append({
+            "id": m["id"], "track": m.get("track"), "model": m.get("model"), "variant": m.get("variant"),
+            "format": m.get("format"), "precision": m.get("precision"), "category": m.get("category"),
+            "runner": env.get("runner", ""), "export_ok": m.get("exportOk", True),
+            "import_ok": bool(imp.get("ok")) if imp.get("attempted") else None,
+            "import_p50_ms": _p(imp.get("times")), "import_error": " | ".join(imp.get("errors") or [])[:500],
+            "import_warnings": len(imp.get("warnings") or []),
+            "load_ok": m.get("loadOk", False), "load_p50_ms": _p(m.get("load")), "load_error": m.get("loadError", ""),
+            "source_bytes": m.get("sourceFileBytes"), "sentis_bytes": m.get("sentisSerializedBytes"),
+            "layer_count": g.get("layerCount"), "constant_bytes": g.get("constantBytes"),
+            "top_ops": " ".join(f"{h['op']}:{h['count']}" for h in hist[:8]),
+        })  # fmt: skip
+    return rows
+
+
+def _delta(a, b, key):
+    if not a or not b or a.get(key, -1) < 0 or b.get(key, -1) < 0:
+        return None
+    return (b[key] - a[key]) / MB
+
+
+def run_rows(report: dict) -> list[dict]:
+    env = report.get("environment", {})
+    rows = []
+    for m in report.get("models", []):
+        for r in m.get("runs", []):
+            status = "ok" if r.get("ok") else ("skipped" if r.get("skipped") else "failed")
+            row = {
+                "id": m["id"], "track": m.get("track"), "model": m.get("model"), "variant": m.get("variant"),
+                "format": m.get("format"), "precision": m.get("precision"), "category": m.get("category"),
+                "runner": env.get("runner", ""), "backend": r.get("backend"), "input": r.get("inputTag"),
+                "status": status, "error": (r.get("error") or "")[:300],
+                "first_ms": r.get("firstInferenceMs") if status == "ok" else None,
+                "worker_create_ms": r.get("workerCreateMs") if status == "ok" else None,
+            }  # fmt: skip
+            for k in ("schedule", "resident", "e2e", "download", "gpu"):
+                lat = r.get(k) if status == "ok" else None
+                for q in ("p50", "mean", "p95", "p99"):
+                    row[f"{k}_{q}_ms"] = _p(lat, q)
+            row["gc_bytes_per_schedule"] = r.get("gcAllocBytesPerSchedule") if status == "ok" else None
+            row["gc_bytes_per_inference_with_download"] = (
+                r.get("gcAllocBytesPerInferenceWithDownload") if status == "ok" else None
+            )
+            row["vram_worker_delta_mb"] = _delta(r.get("memBefore"), r.get("memAfterWorker"), "vramLocalBytes")
+            row["vram_run_delta_mb"] = _delta(r.get("memBefore"), r.get("memAfterRun"), "vramLocalBytes")
+            row["ram_worker_delta_mb"] = _delta(r.get("memBefore"), r.get("memAfterWorker"), "processPrivateBytes")
+            row["ram_run_delta_mb"] = _delta(r.get("memBefore"), r.get("memAfterRun"), "processPrivateBytes")
+            for ref in REFERENCES:
+                errs = [e for e in r.get("errors") or [] if e.get("reference") == ref and e.get("comparable", True)]
+                row[f"mae_{ref}"] = max((e["mae"] for e in errs), default=None)
+                row[f"rmse_{ref}"] = max((e["rmse"] for e in errs), default=None)
+                row[f"maxabs_{ref}"] = max((e["maxAbs"] for e in errs), default=None)
+                tops = [e["top1"] for e in errs if e.get("top1", -1) >= 0]
+                row[f"top1_{ref}"] = min(tops) if tops else None
+            rows.append(row)
+    return rows
+
+
+def success_summary(models: list[dict], runs: list[dict]) -> dict:
+    attempted = [m for m in models if m["import_ok"] is not None]
+    out = {"import": {"ok": sum(1 for m in attempted if m["import_ok"]), "total": len(attempted)}, "inference": {}}
+    for b in sorted({r["backend"] for r in runs if r["backend"]}):
+        rs = [r for r in runs if r["backend"] == b and r["input"] == "b1"]
+        done = [r for r in rs if r["status"] != "skipped"]
+        d = {"ok": sum(r["status"] == "ok" for r in done), "total": len(done)}
+        skipped = len(rs) - len(done)
+        if skipped:
+            d["skipped"] = skipped
+        out["inference"][b] = d
+    return out
+
+
+def _fmt(v) -> str:
+    if v is None or (isinstance(v, float) and math.isnan(v)):
+        return "-"
+    if isinstance(v, bool):
+        return "✅" if v else "❌"
+    if isinstance(v, float):
+        if v != 0 and (abs(v) < 1e-3 or abs(v) >= 1e6):
+            return f"{v:.2e}"
+        return f"{v:.4g}" if abs(v) >= 100 else f"{v:.4f}".rstrip("0").rstrip(".") if abs(v) < 1 else f"{v:.4g}"
+    return str(v).replace("|", "\\|").replace("\n", " ")
+
+
+def markdown_table(rows: list[dict], cols: list[str], headers: list[str] | None = None) -> str:
+    headers = headers or cols
+    lines = ["| " + " | ".join(headers) + " |", "|" + "|".join("---" for _ in cols) + "|"]
+    lines += ["| " + " | ".join(_fmt(r.get(c)) for c in cols) + " |" for r in rows]
+    return "\n".join(lines)
+
+
+def write_csv(rows: list[dict], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not rows:
+        path.write_text("", encoding="utf-8")
+        return
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=keys)
+        w.writeheader()
+        w.writerows(rows)
+
+
+# ----------------------------------------------------------------------------------------------- figures
+def grouped_barh(categories: list[str], series: dict[str, list[float | None]], title: str, xlabel: str, path: Path,
+                 log: bool = False, value_fmt: str = "{:.3g}", caveat: str = "") -> Path:  # fmt: skip
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyBboxPatch
+
+    n_s = max(1, len(series))
+    band = 0.8
+    h = min(band / n_s, 0.32)
+    fig_h = 1.2 + 0.28 * len(categories) * n_s + 0.4
+    fig, ax = plt.subplots(figsize=(8, max(2.6, fig_h)), dpi=150)
+    fig.patch.set_facecolor("white")
+    vals = [v for vs in series.values() for v in vs if v is not None and v > 0]
+    vmax = max(vals) if vals else 1
+    vmin = min(vals) if vals else 1
+    for si, (name, vs) in enumerate(series.items()):
+        color = SERIES_COLORS[si % len(SERIES_COLORS)]
+        for ci, v in enumerate(vs):
+            y = ci + (si - (n_s - 1) / 2) * (h + 0.02)
+            if v is None or v <= 0:
+                ax.text(vmin if log else 0, y, "  n/a", va="center", ha="left", fontsize=7, color=TEXT2)
+                continue
+            left = vmin / 3 if log else 0
+            ax.add_patch(FancyBboxPatch((left, y - h / 2), v - left, h, boxstyle="round,pad=0,rounding_size=0.04",
+                                        mutation_aspect=0.3, linewidth=0, facecolor=color, label=name if ci == 0 else None))  # fmt: skip
+            ax.text(v * (1.06 if log else 1) + (0 if log else vmax * 0.01), y, value_fmt.format(v), va="center",
+                    ha="left", fontsize=7, color=TEXT)  # fmt: skip
+    ax.set_yticks(range(len(categories)))
+    ax.set_yticklabels(categories, fontsize=8, color=TEXT)
+    ax.invert_yaxis()
+    if log:
+        ax.set_xscale("log")
+        ax.set_xlim(vmin / 3, vmax * 4)
+    else:
+        ax.set_xlim(0, vmax * 1.2)
+    ax.set_ylim(len(categories) - 0.5, -0.5)
+    ax.set_xlabel(xlabel, fontsize=8, color=TEXT2)
+    ax.tick_params(axis="x", labelsize=7, colors=TEXT2)
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    ax.set_title(title, fontsize=10, color=TEXT, loc="left")
+    if n_s > 1:
+        ax.legend(loc="lower right", fontsize=7, frameon=False)
+    if caveat:
+        fig.text(0.01, 0.01, caveat, fontsize=6.5, color=TEXT2)
+    fig.tight_layout(rect=(0, 0.03 if caveat else 0, 1, 1))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+    return path
+
+
+def _pivot(rows, cat_key, series_key, value_key, cat_filter=None, series_order=None):
+    rows = [r for r in rows if r.get(value_key) is not None and (cat_filter is None or cat_filter(r))]
+    cats = list(dict.fromkeys(r[cat_key] for r in rows))
+    ser = series_order or list(dict.fromkeys(r[series_key] for r in rows))
+    data = {
+        s: [next((r[value_key] for r in rows if r[cat_key] == c and r[series_key] == s), None) for c in cats]
+        for s in ser
+    }
+    return cats, {s: v for s, v in data.items() if any(x is not None for x in v)}
+
+
+def figures(runs: list[dict], models: list[dict], native: list[dict], out: Path, label: str) -> list[Path]:
+    made = []
+    for track, main_variant, onnx_variant in (("pytorch", "fp32_static", "onnx_fp32"), ("litert", "fp32", "onnx_fp32")):
+        tr = [
+            r
+            for r in runs
+            if r["track"] == track and r["status"] == "ok" and r["input"] == "b1" and r["category"] == "model"
+        ]
+        for backend in ("CPU", "GPUCompute"):
+            rs = [dict(r, series=f"{r['variant']} ({r['format']})") for r in tr if r["backend"] == backend]
+            if track == "litert":
+                rs = [r for r in rs if r["variant"] in ("fp32", "fp16", "onnx_fp32")]
+            else:
+                rs = [r for r in rs if r["variant"] in (main_variant, onnx_variant, "fp16")]
+            if not rs:
+                continue
+            nat = []
+            if backend == "CPU":
+                rt = "litert" if track == "litert" else "onnxruntime"
+                for n in native:
+                    if (
+                        n["ok"]
+                        and n["track"] == track
+                        and n["runtime"] == rt
+                        and n["threads"] == 0
+                        and n["variant"] in (main_variant, onnx_variant)
+                    ):
+                        if (track == "litert" and n["variant"] == "fp32") or (
+                            track == "pytorch" and n["variant"] == "onnx_fp32"
+                        ):
+                            nat.append(
+                                {
+                                    "model": n["model"],
+                                    "series": f"native {rt} (CPU)",
+                                    "resident_p50_ms": n["latency_ms"]["p50"],
+                                }
+                            )
+            cats, series = _pivot(rs + nat, "model", "series", "resident_p50_ms")
+            made.append(grouped_barh(cats, series, f"{track}: Sentis {backend} inference latency (p50, {label})",
+                                     "ms per inference (log scale), lower is better", out / f"latency_{track}_{backend}_{label}.png",
+                                     log=True, caveat="Sentis: Schedule + blocking download of outputs. 20 warmup, 100 iterations x 5 trials."))  # fmt: skip
+        mr = [m for m in models if m["track"] == track and m["category"] == "model" and m["import_p50_ms"] is not None]
+        cats, series = _pivot(mr, "model", "variant", "import_p50_ms")
+        if cats:
+            made.append(grouped_barh(cats, series, f"{track}: Unity import time (p50 of 5 forced re-imports)", "ms (log scale)",
+                                     out / f"import_{track}_{label}.png", log=True))  # fmt: skip
+        if track == "litert":
+            er = [
+                dict(r, series=r["variant"]) for r in tr if r["backend"] == "CPU" and r.get("maxabs_keras") is not None
+            ]
+            cats, series = _pivot(er, "model", "series", "maxabs_keras")
+            if cats:
+                made.append(grouped_barh(cats, series, "litert: max |Sentis CPU - Keras FP32| per variant",
+                                         "max absolute error (log scale)", out / f"error_litert_{label}.png", log=True,
+                                         value_fmt="{:.1e}"))  # fmt: skip
+        else:
+            er = [
+                dict(r, series=r["variant"])
+                for r in tr
+                if r["backend"] == "CPU" and r.get("maxabs_pytorch") is not None
+            ]
+            cats, series = _pivot(er, "model", "series", "maxabs_pytorch")
+            if cats:
+                made.append(grouped_barh(cats, series, "pytorch: max |Sentis CPU - PyTorch FP32 eager|",
+                                         "max absolute error (log scale)", out / f"error_pytorch_{label}.png", log=True,
+                                         value_fmt="{:.1e}"))  # fmt: skip
+    return made
+
+
+def newest(pattern: str) -> Path | None:
+    files = sorted(paths.RAW_RESULTS.glob(pattern), key=lambda p: p.stat().st_mtime)
+    return files[-1] if files else None
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--editor", type=Path)
+    ap.add_argument("--player", type=Path)
+    ap.add_argument("--native", type=Path, default=paths.RESULTS / "python" / "native_local.json")
+    ap.add_argument("--out", type=Path, default=paths.RESULTS)
+    a = ap.parse_args(argv)
+    native = json.loads(a.native.read_text(encoding="utf-8"))["records"] if a.native.exists() else []
+    if native:
+        write_csv([dict({k: v for k, v in n.items() if k != "latency_ms"}, **{f"lat_{k}": v for k, v in (n.get("latency_ms") or {}).items() if not isinstance(v, list)}) for n in native],
+                  a.out / "summary" / "native.csv")  # fmt: skip
+    summary = {}
+    for label, p in (
+        ("editor", a.editor or newest("unity_editor_*.json")),
+        ("player", a.player or newest("unity_player_*.json")),
+    ):
+        if not p or not p.exists():
+            continue
+        rep = load_report(p)
+        mrows, rrows = model_rows(rep), run_rows(rep)
+        write_csv(mrows, a.out / "summary" / f"models_{label}.csv")
+        write_csv(rrows, a.out / "summary" / f"runs_{label}.csv")
+        figs = figures(rrows, mrows, native, a.out / "figures", label)
+        summary[label] = {"source": str(p.relative_to(paths.REPO)) if p.is_relative_to(paths.REPO) else str(p),
+                          "environment": rep.get("environment"), "success": success_summary(mrows, rrows),
+                          "figures": [str(f.relative_to(a.out)) for f in figs]}  # fmt: skip
+        print(f"[analyze] {label}: {len(mrows)} models, {len(rrows)} runs, {len(figs)} figures from {p.name}")
+    (a.out / "summary").mkdir(parents=True, exist_ok=True)
+    (a.out / "summary" / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

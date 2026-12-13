@@ -1,0 +1,742 @@
+{
+  "environment": {
+    "python": "3.14.7",
+    "tensorflow": "2.22.0",
+    "keras": "3.16.0",
+    "ai_edge_litert": "2.4.1",
+    "tf2onnx": "1.17.0",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "seed": 42
+  },
+  "total_seconds": 214.95787379995454,
+  "entries": [
+    {
+      "id": "litert/linear_relu/fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.5698401998961344,
+      "file_size_bytes": 1452,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/linear_relu/fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.6886228999355808,
+      "file_size_bytes": 1464,
+      "ops": [
+        "DEQUANTIZE",
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT16",
+        "FLOAT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/linear_relu/dynamic_range",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.1864364999346435,
+      "file_size_bytes": 1452,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/linear_relu/int8_float_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.18921540002338588,
+      "file_size_bytes": 1592,
+      "ops": [
+        "DEQUANTIZE",
+        "FULLY_CONNECTED",
+        "QUANTIZE"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT8"
+      ],
+      "static_unsupported": [
+        "QUANTIZE"
+      ]
+    },
+    {
+      "id": "litert/linear_relu/int8_int8_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.16425409994553775,
+      "file_size_bytes": 1272,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/linear_relu/onnx_fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 2.444205299951136,
+      "file_size_bytes": 905,
+      "ops": [
+        "MatMul",
+        "Relu"
+      ],
+      "tensor_types": [],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mlp/fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.5762785000260919,
+      "file_size_bytes": 104828,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mlp/fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.2140267000067979,
+      "file_size_bytes": 53608,
+      "ops": [
+        "DEQUANTIZE",
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT16",
+        "FLOAT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mlp/dynamic_range",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.20572029997128993,
+      "file_size_bytes": 30568,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mlp/int8_float_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.2959024999290705,
+      "file_size_bytes": 31000,
+      "ops": [
+        "DEQUANTIZE",
+        "FULLY_CONNECTED",
+        "QUANTIZE"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT8"
+      ],
+      "static_unsupported": [
+        "QUANTIZE"
+      ]
+    },
+    {
+      "id": "litert/mlp/int8_int8_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.22317340003792197,
+      "file_size_bytes": 30672,
+      "ops": [
+        "FULLY_CONNECTED"
+      ],
+      "tensor_types": [
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mlp/onnx_fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.153608400025405,
+      "file_size_bytes": 104165,
+      "ops": [
+        "MatMul",
+        "Relu"
+      ],
+      "tensor_types": [],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/cnn/fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.9477432999992743,
+      "file_size_bytes": 100892,
+      "ops": [
+        "CONV_2D",
+        "FULLY_CONNECTED",
+        "MAX_POOL_2D",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/cnn/fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.40092530008405447,
+      "file_size_bytes": 54188,
+      "ops": [
+        "CONV_2D",
+        "DEQUANTIZE",
+        "FULLY_CONNECTED",
+        "MAX_POOL_2D",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT16",
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/cnn/dynamic_range",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.39690920000430197,
+      "file_size_bytes": 33000,
+      "ops": [
+        "CONV_2D",
+        "FULLY_CONNECTED",
+        "MAX_POOL_2D",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/cnn/int8_float_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.4879430999280885,
+      "file_size_bytes": 32104,
+      "ops": [
+        "CONV_2D",
+        "DEQUANTIZE",
+        "FULLY_CONNECTED",
+        "MAX_POOL_2D",
+        "MEAN",
+        "QUANTIZE"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": [
+        "QUANTIZE"
+      ]
+    },
+    {
+      "id": "litert/cnn/int8_int8_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.47736349992919713,
+      "file_size_bytes": 31784,
+      "ops": [
+        "CONV_2D",
+        "FULLY_CONNECTED",
+        "MAX_POOL_2D",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/cnn/onnx_fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.28132280008867383,
+      "file_size_bytes": 99190,
+      "ops": [
+        "Conv",
+        "GlobalAveragePool",
+        "MatMul",
+        "MaxPool",
+        "Relu",
+        "Squeeze",
+        "Transpose"
+      ],
+      "tensor_types": [],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v2/fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 10.693579599959776,
+      "file_size_bytes": 14008720,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v2/fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 4.519692600006238,
+      "file_size_bytes": 7067876,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "DEQUANTIZE",
+        "FULLY_CONNECTED",
+        "MEAN",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT16",
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v2/dynamic_range",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 5.13608770002611,
+      "file_size_bytes": 3822808,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v2/int8_float_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 18.13043070002459,
+      "file_size_bytes": 4029152,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "DEQUANTIZE",
+        "FULLY_CONNECTED",
+        "MEAN",
+        "QUANTIZE",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": [
+        "QUANTIZE"
+      ]
+    },
+    {
+      "id": "litert/mobilenet_v2/int8_int8_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 17.33806390000973,
+      "file_size_bytes": 4028728,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v2/onnx_fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 9.080867699929513,
+      "file_size_bytes": 14022403,
+      "ops": [
+        "Add",
+        "Clip",
+        "Conv",
+        "Gemm",
+        "GlobalAveragePool",
+        "Mul",
+        "Pad",
+        "Softmax",
+        "Squeeze",
+        "Transpose"
+      ],
+      "tensor_types": [],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v3_small/fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 8.98384260002058,
+      "file_size_bytes": 10209576,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "HARD_SWISH",
+        "MEAN",
+        "MUL",
+        "RESHAPE",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v3_small/fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 4.262289899983443,
+      "file_size_bytes": 5168400,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "DEQUANTIZE",
+        "HARD_SWISH",
+        "MEAN",
+        "MUL",
+        "RESHAPE",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT16",
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v3_small/dynamic_range",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 4.3216481999261305,
+      "file_size_bytes": 2769696,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "HARD_SWISH",
+        "MEAN",
+        "MUL",
+        "RESHAPE",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v3_small/int8_float_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 11.212849400006235,
+      "file_size_bytes": 2896112,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "DEQUANTIZE",
+        "HARD_SWISH",
+        "MEAN",
+        "MUL",
+        "QUANTIZE",
+        "RESHAPE",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": [
+        "QUANTIZE"
+      ]
+    },
+    {
+      "id": "litert/mobilenet_v3_small/int8_int8_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 9.19542550004553,
+      "file_size_bytes": 2895672,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "HARD_SWISH",
+        "MEAN",
+        "MUL",
+        "RESHAPE",
+        "SOFTMAX"
+      ],
+      "tensor_types": [
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/mobilenet_v3_small/onnx_fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 10.684566299896687,
+      "file_size_bytes": 10219570,
+      "ops": [
+        "Add",
+        "Clip",
+        "Conv",
+        "GlobalAveragePool",
+        "Mul",
+        "Pad",
+        "Relu",
+        "Reshape",
+        "Softmax",
+        "Transpose"
+      ],
+      "tensor_types": [],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/efficientnet_lite0/fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 10.140009099966846,
+      "file_size_bytes": 18482032,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/efficientnet_lite0/fp16",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 4.6946619000518695,
+      "file_size_bytes": 9267588,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "DEQUANTIZE",
+        "FULLY_CONNECTED",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT16",
+        "FLOAT32",
+        "INT32"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/efficientnet_lite0/dynamic_range",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 5.0284276000456885,
+      "file_size_bytes": 4925840,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/efficientnet_lite0/int8_float_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 23.378330099978484,
+      "file_size_bytes": 5178544,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "DEQUANTIZE",
+        "FULLY_CONNECTED",
+        "MEAN",
+        "QUANTIZE"
+      ],
+      "tensor_types": [
+        "FLOAT32",
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": [
+        "QUANTIZE"
+      ]
+    },
+    {
+      "id": "litert/efficientnet_lite0/int8_int8_io",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 24.75152009993326,
+      "file_size_bytes": 5178112,
+      "ops": [
+        "ADD",
+        "CONV_2D",
+        "DEPTHWISE_CONV_2D",
+        "FULLY_CONNECTED",
+        "MEAN"
+      ],
+      "tensor_types": [
+        "INT32",
+        "INT8"
+      ],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/efficientnet_lite0/onnx_fp32",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 9.410527399973944,
+      "file_size_bytes": 18479316,
+      "ops": [
+        "Add",
+        "Clip",
+        "Conv",
+        "GlobalAveragePool",
+        "MatMul",
+        "Mul",
+        "Squeeze",
+        "Transpose"
+      ],
+      "tensor_types": [],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/signature_model/default",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.3787232000613585,
+      "file_size_bytes": 2536,
+      "ops": [
+        "FULLY_CONNECTED",
+        "SOFTMAX"
+      ],
+      "tensor_types": [],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/signature_model/classify",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.3787232000613585,
+      "file_size_bytes": 2536,
+      "ops": [
+        "FULLY_CONNECTED",
+        "SOFTMAX"
+      ],
+      "tensor_types": [],
+      "static_unsupported": []
+    },
+    {
+      "id": "litert/signature_model/embed",
+      "export_ok": true,
+      "export_error": "",
+      "convert_time_s": 0.3787232000613585,
+      "file_size_bytes": 2536,
+      "ops": [
+        "FULLY_CONNECTED",
+        "SOFTMAX"
+      ],
+      "tensor_types": [],
+      "static_unsupported": []
+    }
+  ]
+}
