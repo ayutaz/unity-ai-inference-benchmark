@@ -100,7 +100,7 @@ results/  raw(JSON) → 集計(CSV/MD) → グラフ(PNG)
 - [x] 8. Unity Editor ベンチマーク（134 エントリ。インポート 104/132、CPU 推論 102/104。GPU は下記の理由で未計測）
 - [x] 9. Standalone Player ベンチマーク（IL2CPP / Release、104 エントリ、CPU 推論 102/104、705 s。GPU は未計測。Release ビルドのため GC は未計測）
 - [x] 10. 結果分析・グラフ生成（`common.analyze`）
-- [x] 11. 技術記事 3 本（`articles/`。`.pt2` / `.tflite` / Sentis の重み量子化。Editor・Player の結果を反映。ネイティブ推論時間は今回スキップ）
+- [x] 11. 技術記事 2 本（`articles/`。`.pt2` / `.tflite`。Sentis の重み量子化は記事にせず docs に残す。Editor・Player の結果を反映。ネイティブ推論時間は今回スキップ）
 - [x] 12. GitHub Actions（lint/test、torch-compat、models artifact、dependabot）
 - [x] 13. README・再現手順
 
