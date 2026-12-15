@@ -43,6 +43,13 @@ uv run python -m common.realimages                # 実画像（Imagenette）評
 
 Unity Editor: `C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe`
 
+## 記事（`articles/`）
+
+- はてなブログ（ayousanz.hatenadiary.jp）向け。構成は 初めに / 開発環境 / … / 参考。最後の「まとめ」節は付けない。短く書く。
+- URL は `[https://...:embed:cite]`（はてなの埋め込み記法）を 1 行ずつ書く。
+- パッケージ名は「Sentis」（2.2〜2.3 は Inference Engine、2.4 で Sentis に戻った）。
+- 数値は `results/summary/` の実測値だけを使う。推論時間は Player の値を載せる。
+
 ## 既知のハマりどころ
 
 - Unity の Mono では `GC.GetAllocatedBytesForCurrentThread()` が常に 0。GC Alloc は `ProfilerRecorder("GC Allocated In Frame")` の同一フレーム内差分で測る。

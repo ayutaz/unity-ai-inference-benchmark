@@ -10,7 +10,8 @@ Unity 6.7 + **Sentis 2.6.1**（`com.unity.ai.inference`）で、ONNX を経由�
 - 調査（一次情報）: [`docs/research.md`](docs/research.md)
 - 要件・計画・タスク: [`docs/plan.md`](docs/plan.md)
 - 結果: [`docs/pytorch-export/`](docs/pytorch-export/README.md)、[`docs/litert/`](docs/litert/README.md)、[`results/`](results/)
-- 記事: [`articles/pytorch-export.md`](articles/pytorch-export.md)、[`articles/litert.md`](articles/litert.md)
+- 記事: [`articles/pytorch-export.md`](articles/pytorch-export.md)、[`articles/litert.md`](articles/litert.md)（はてなブログ向けの下書き）
+- 状態: 検証は完了（2026-12-15）。GPUCompute だけ、VRAM が空かず未計測
 
 > 実測していない値は載せません。GPU が使えない状態で取った GPUCompute の結果は `skipped` として記録し、数値を出しません。
 

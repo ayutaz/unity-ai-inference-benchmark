@@ -114,9 +114,18 @@ results/  raw(JSON) → 集計(CSV/MD) → グラフ(PNG)
 - [x] A5. 記事をブログの書き方に合わせて整理
 - [x] A6. 実画像（Imagenette val 100 枚）で Top-1 を評価（`common.realimages`、`scripts/unity.py eval`、Editor / Player）。Sentis Uint8 の崩れを `pytorch.sentis_uint8` で再現
 - [x] A7. Dependabot の PR 3 件（setup-uv 7 / checkout 7 / upload-artifact 7）をマージ
+- [x] A8. 記事 2 本を簡潔に書き直し（まとめ節なし、URL ははてなの埋め込み記法）。Sentis の重み量子化は単独記事にせず、結果は docs に残す
+
+**検証は 2026-12-15 で完了。** 残りは下の環境起因の項目（GPU）だけです。
 
 ### 環境起因の未完了項目
 
 - **GPUCompute の計測**: 実行時点で GPU の VRAM が 16194/16376 MiB 使用済みで、`D3D11CreateDevice(HARDWARE)` /
   `D3D12CreateDevice` が `0x8007000E`（E_OUTOFMEMORY）で失敗し、Unity は Microsoft Basic Render Driver（WARP）で
   起動する。WARP 上の GPUCompute は実 GPU の性能ではないため、計測せず `skipped` として記録する。
+  VRAM が空いたら `scripts/unity.py bench`（Editor）/ `build` + `player` を再実行すれば GPUCompute も計測される。
+
+### 今後の候補（未着手）
+
+- GPU 編: `.pt2` の LSTM（765 レイヤー）と `.tflite` 対 ONNX を GPUCompute で比べる（VRAM が空いてから）
+- 実際のモデル（以前 ONNX で動かした TTS など）を `.pt2` でインポートしてみる
