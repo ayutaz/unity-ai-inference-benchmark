@@ -5,11 +5,11 @@
 Unity の推論エンジン Sentis（`com.unity.ai.inference`）は、2.5 から PyTorch の `torch.export` で書き出した `.pt2` を
 直接インポートできるようになりました。ONNX を経由せずに PyTorch のモデルを Unity へ持ち込めます。
 
-- [What's new in Sentis 2.6（2.5 の変更点も掲載）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/whats-new.html)
+[https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/whats-new.html:embed:cite]
 
 今回は Unity 6.7 + Sentis 2.6.1 で、同じモデル・同じ重みの ONNX と比べながら `.pt2` がどこまで使えるかを試しました。
 
-- https://github.com/ayutaz/unity-ai-inference-benchmark
+[https://github.com/ayutaz/unity-ai-inference-benchmark:embed:cite]
 
 結果の要点です。
 
@@ -137,9 +137,14 @@ ONNX なら `LSTM` レイヤーにまとまるので、この差がそのまま�
 
 ## 参考
 
-* [What's new in Sentis 2.6](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/whats-new.html)
-* [Export and convert a file to PyTorch（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/export-convert-torch.html)
-* [Supported PyTorch operators（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/supported-torch-export-operators.html)
-* [torch.export](https://docs.pytorch.org/docs/stable/export.html)
-* [Imagenette（fast.ai）](https://github.com/fastai/imagenette)
-* [検証リポジトリ](https://github.com/ayutaz/unity-ai-inference-benchmark)
+[https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/whats-new.html:embed:cite]
+
+[https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/export-convert-torch.html:embed:cite]
+
+[https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/supported-torch-export-operators.html:embed:cite]
+
+[https://docs.pytorch.org/docs/stable/export.html:embed:cite]
+
+[https://github.com/fastai/imagenette:embed:cite]
+
+[https://github.com/ayutaz/unity-ai-inference-benchmark:embed:cite]

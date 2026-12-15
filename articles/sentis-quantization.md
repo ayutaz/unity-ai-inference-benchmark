@@ -4,12 +4,12 @@
 
 以前 ZipVoice を Unity で動かしたときに、量子化が必要になりそうだと書きました。
 
-- [高速・高品質なゼロショットTTS「ZipVoice」をUnity AI Inference Engineで動かす](https://ayousanz.hatenadiary.jp/entry/2026/01/12/160114)
+[https://ayousanz.hatenadiary.jp/entry/2026/01/12/160114:embed:cite]
 
 Sentis には、読み込んだモデルの重みを Float16 / Uint8 に量子化する `ModelQuantizer` があります。
 今回は Unity 6.7 + Sentis 2.6.1 で、画像分類モデルに量子化をかけて、サイズ・速度・精度がどう変わるかを確かめました。
 
-- https://github.com/ayutaz/unity-ai-inference-benchmark
+[https://github.com/ayutaz/unity-ai-inference-benchmark:embed:cite]
 
 結果の要点です。
 
@@ -102,6 +102,8 @@ ResNet18 の最初の Conv は中央値 0.058・最大 0.39 と差が小さく�
 
 ## 参考
 
-* [Quantize a Model（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/quantize-a-model.html)
-* [Imagenette（fast.ai）](https://github.com/fastai/imagenette)
-* [検証リポジトリ](https://github.com/ayutaz/unity-ai-inference-benchmark)
+[https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/quantize-a-model.html:embed:cite]
+
+[https://github.com/fastai/imagenette:embed:cite]
+
+[https://github.com/ayutaz/unity-ai-inference-benchmark:embed:cite]

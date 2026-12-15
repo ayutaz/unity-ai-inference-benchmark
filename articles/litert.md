@@ -7,7 +7,7 @@ Unity の推論エンジン Sentis（`com.unity.ai.inference`）は、2.4 から
 
 今回は Unity 6.7 + Sentis 2.6.1 で、FP32 / FP16 / 量子化した `.tflite` を入れて、同じ Keras モデルの ONNX と比べました。
 
-- https://github.com/ayutaz/unity-ai-inference-benchmark
+[https://github.com/ayutaz/unity-ai-inference-benchmark:embed:cite]
 
 結果の要点です。
 
@@ -114,9 +114,14 @@ TFLiteConverter はシグネチャごとに別のサブグラフを作ります�
 
 ## 参考
 
-* [Export and convert a file to LiteRT（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/export-convert-litert.html)
-* [Supported LiteRT operators（Sentis）](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/supported-litert-operators.html)
-* [LiteRT 量子化（Post-training quantization）](https://ai.google.dev/edge/litert/models/post_training_quantization)
-* [LiteRT シグネチャ](https://ai.google.dev/edge/litert/models/signatures)
-* [Imagenette（fast.ai）](https://github.com/fastai/imagenette)
-* [検証リポジトリ](https://github.com/ayutaz/unity-ai-inference-benchmark)
+[https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/export-convert-litert.html:embed:cite]
+
+[https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/supported-litert-operators.html:embed:cite]
+
+[https://ai.google.dev/edge/litert/models/post_training_quantization:embed:cite]
+
+[https://ai.google.dev/edge/litert/models/signatures:embed:cite]
+
+[https://github.com/fastai/imagenette:embed:cite]
+
+[https://github.com/ayutaz/unity-ai-inference-benchmark:embed:cite]
